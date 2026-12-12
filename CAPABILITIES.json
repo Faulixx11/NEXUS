@@ -1,0 +1,268 @@
+{
+  "date": "2026-12-12",
+  "sources": "docs/research.md",
+  "accountVerified": false,
+  "columns": [
+    "Fähigkeit",
+    "Dokumentation",
+    "Implementierung",
+    "Nachweis",
+    "Voraussetzung oder Grenze"
+  ],
+  "rows": [
+    [
+      "SIWC Registrierung, PKCE, State, Nonce, ID, Refresh, Logout",
+      "dokumentiert",
+      "implementiert",
+      "tests/gpt.test.ts mit simuliertem Anbieter",
+      "Konto und Freigabe erforderlich, Windows ungeprüft"
+    ],
+    [
+      "Planfreigabe",
+      "dokumentiert",
+      "getrennte Scope-Prüfung",
+      "Testdaten mit Ablehnung",
+      "kontoabhängig"
+    ],
+    [
+      "Aktueller Modellkatalog und Reasoning",
+      "dokumentiert",
+      "dynamisch",
+      "Testdaten",
+      "kontoabhängig"
+    ],
+    [
+      "Responses HTTP",
+      "dokumentiert",
+      "stream=true, store=false, lokale Historie",
+      "Testdaten inkl. SSE und 429",
+      "Freigabe erforderlich"
+    ],
+    [
+      "Native ChatGPT-Chats",
+      "über SIWC nicht unterstützt",
+      "manuelle Übergabe",
+      "lokaler Browsertest",
+      "keine Webautomatisierung"
+    ],
+    [
+      "Serverseitige Conversations, previous_response_id HTTP",
+      "nicht unterstützt auf diesem Weg",
+      "ausgelassen",
+      "Quellcode",
+      "lokale SQLite-Historie"
+    ],
+    [
+      "Codex initialize, model/list, thread/start",
+      "dokumentiert",
+      "implementiert",
+      "realer lokaler CLI-Prozess",
+      "Katalog ist kein Kontonachweis"
+    ],
+    [
+      "Codex turn/start, Deltas, Abschluss, Interrupt",
+      "dokumentiert",
+      "Textmodus",
+      "Status mit Testdaten",
+      "Live-Turn offen"
+    ],
+    [
+      "Codex thread/resume, Repository-Werkzeuge",
+      "dokumentiert",
+      "nicht umgesetzt",
+      "keiner",
+      "ephemere Threads, Schreibzugriff gesperrt"
+    ],
+    [
+      "Bild- und Dateieingabe",
+      "modellabhängig",
+      "nur lokale Textübernahme",
+      "Quellcode",
+      "keine binären Anhänge"
+    ],
+    [
+      "Websuche",
+      "modell- und kontoabhängig",
+      "offen",
+      "keiner",
+      "Richtlinien"
+    ],
+    [
+      "Hosted MCP, Code Interpreter, Bildgenerierung, Files API",
+      "über Planroute nicht unterstützt",
+      "aus",
+      "keiner",
+      "Vorschaugrenze"
+    ],
+    [
+      "Work, Deep Research, Dots, lokale Modelle",
+      "keine bestätigte Integration",
+      "offen",
+      "keiner",
+      "gesondert prüfen"
+    ],
+    [
+      "Text-DAG, SQLite, FTS5",
+      "lokal",
+      "implementiert",
+      "Node und Chromium",
+      "ohne Konto"
+    ],
+    [
+      "CEO-Team",
+      "NEXUS-Workflow",
+      "persistente Mission + Teilwiederholung",
+      "tests/reload.mjs und tests/runs.test.ts",
+      "Live-Abnahme offen"
+    ],
+    [
+      "GitHub REST",
+      "öffentliche Lesezugriffe",
+      "teilweise",
+      "öffentlicher Branch-Abruf",
+      "private Erstellung extern blockiert"
+    ],
+    [
+      "Notion, Drive, Calendar, MCP, Projektadapter",
+      "offen",
+      "nicht verbunden",
+      "keiner",
+      "Integration und externe Rechte fehlen"
+    ],
+    [
+      "Coding Workspace",
+      "lokal",
+      "Einzeldatei, Diff, Prüfung und Rücknahme",
+      "tests/workspace.test.ts",
+      "Codex-Vorschlag simuliert"
+    ],
+    [
+      "Runs",
+      "lokal",
+      "SQLite, Live-Signale, Budget",
+      "tests/reload.mjs",
+      "Kontoverifikation offen"
+    ],
+    [
+      "Migration",
+      "lokal",
+      "Backup und Restore",
+      "tests/storage.test.ts",
+      "Windows offen"
+    ],
+    [
+      "CEO Plus",
+      "lokal",
+      "teilweise",
+      "tests/runs.test.ts",
+      "Regelbasierte Rollen und Prüfschritt"
+    ],
+    [
+      "Literatur",
+      "lokal",
+      "teilweise",
+      "tests/sources.test.ts",
+      "Crossref-Metadaten"
+    ],
+    [
+      "Dokumente",
+      "lokal",
+      "teilweise",
+      "tests/source-ui.mjs",
+      "DOCX, PDF-Text, PNG-OCR"
+    ],
+    [
+      "Multi-Datei",
+      "lokal",
+      "teilweise",
+      "tests/workspace.test.ts",
+      "Statische Prüfungen"
+    ],
+    [
+      "Updater",
+      "lokal",
+      "teilweise",
+      "tests/updater.test.ts",
+      "Lokales ZIP, Windows offen"
+    ],
+    [
+      "Routing",
+      "lokal",
+      "teilweise",
+      "tests/runs.test.ts",
+      "Feedback-Heuristik"
+    ],
+    [
+      "Git-Update, Windows und privater Remotezugriff offen",
+      "lokal",
+      "implementiert",
+      "tests/sync.test.ts",
+      "Lokale Testdaten"
+    ],
+    [
+      "Rollenaufträge und abhängige Prüfung",
+      "lokal",
+      "implementiert",
+      "tests/runs.test.ts",
+      "Lokale Testdaten"
+    ],
+    [
+      "Verlaufsbudget",
+      "lokal",
+      "implementiert",
+      "tests/context.test.ts",
+      "Lokale Testdaten"
+    ],
+    [
+      "Gesprächsjournal",
+      "lokal",
+      "implementiert",
+      "tests/journal.test.ts",
+      "Lokale Testdaten"
+    ],
+    [
+      "Offene Checklisten",
+      "lokal",
+      "implementiert",
+      "tests/follow.test.ts",
+      "Lokale Testdaten"
+    ],
+    [
+      "Rechnung und Wiederverwendung",
+      "lokal",
+      "implementiert",
+      "tests/efficiency.test.ts",
+      "Lokale Testdaten"
+    ],
+    [
+      "Versionierte Routing-Regeln",
+      "lokal",
+      "implementiert",
+      "tests/policies.test.ts",
+      "Lokale Testdaten"
+    ],
+    [
+      "ChatGPT-Team",
+      "lokal",
+      "manuelle Übernahme",
+      "tests/handoff.test.ts",
+      "Keine nativen Ordner oder automatischen ChatGPT-Anfragen"
+    ],
+    [
+      "Auto-Team",
+      "lokal",
+      "regelbasiert",
+      "tests/runs.test.ts",
+      "Gemischte Laufzeiten simuliert"
+    ],
+    [
+      "GitHub-Starter",
+      "Git",
+      "Windows CMD",
+      "tests/sync.test.ts",
+      "Windows nicht live getestet"
+    ]
+  ],
+  "release": "0.5.0",
+  "audit": "docs/audit-04.md"
+}

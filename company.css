@@ -1,0 +1,107 @@
+.co {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.co form {
+  display: grid;
+  gap: 18px;
+  max-width: 740px;
+}
+.co label {
+  display: block;
+  font-size: 14px;
+}
+.co label :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}
+.co input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--accent);
+}
+.co p,
+.co small {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.co small {
+  display: block;
+  font-weight: 400;
+}
+.co input,
+.co select {
+  max-width: 100%;
+}
+.co-grid,
+.co-branch {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(258px, 100%), 1fr));
+  align-items: start;
+}
+.co .co-profile,
+.co .co-entry {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 16px;
+  min-height: 80px;
+  gap: 13px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  white-space: normal;
+  justify-content: flex-start;
+}
+.co .co-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.co .co-entry svg,
+.co .co-profile svg {
+  margin-left: auto;
+  float: right;
+  opacity: 0.65;
+}
+.co .co-profile span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #67ffd812;
+  color: var(--accent);
+  font-size: 13px;
+}
+.co .co-profile:hover,
+.co .co-entry:hover {
+  border-color: var(--accent);
+}
+.co-tree {
+  margin-top: 14px;
+  overflow: auto;
+  max-height: 68vh;
+}
+.co-branch {
+  border-left: 1px solid var(--line);
+  margin-left: 17px;
+  padding-left: 16px;
+}
+.co summary {
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.co summary:hover {
+  color: var(--accent);
+}
+.co-tree .co-branch:has(details[open]) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}

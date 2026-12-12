@@ -1,0 +1,1204 @@
+{
+  "target": "NEXUS 2.0",
+  "release": "0.5.0",
+  "sections": [
+    {
+      "id": 1,
+      "section": "Mission",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 2,
+      "section": "Bestehende Anwendung unbedingt erhalten",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 3,
+      "section": "Bekannte Probleme aus unabhängiger Untersuchung",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 4,
+      "section": "Entwicklungsprinzipien",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 5,
+      "section": "Zuverlässiger Windows-Start",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 6,
+      "section": "Stabiler Anwendungsdatenordner",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 7,
+      "section": "Backup und Updates",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 8,
+      "section": "Fehlerdiagnose",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 9,
+      "section": "Chat als primäre Arbeitsoberfläche",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 10,
+      "section": "Universeller Composer",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 11,
+      "section": "Conversation Engine",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 12,
+      "section": "Streaming und Recovery",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 13,
+      "section": "Gemeinsame Execution Engine",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 14,
+      "section": "Persistenter Scheduler",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 15,
+      "section": "CEO-Agent",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 16,
+      "section": "Dynamic Task Graph",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 17,
+      "section": "Agent Runtime",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 18,
+      "section": "Delegation",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 19,
+      "section": "Mission Control",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 20,
+      "section": "Live Event Bus",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 21,
+      "section": "Fehlerbehandlung und Teilwiederholung",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 22,
+      "section": "Vollständige Codex-Anbindung",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 23,
+      "section": "Coding Workspace",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 24,
+      "section": "Sichere Projektbearbeitung",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 25,
+      "section": "GitHub",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 26,
+      "section": "Zusammenarbeit zwischen GPT und Codex",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 27,
+      "section": "Tatsächliche KI-Fähigkeiten",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 28,
+      "section": "Tool Registry",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 29,
+      "section": "Dateien und Anhänge",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 30,
+      "section": "Internetrecherche",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 31,
+      "section": "Artifact Studio",
+      "status": "offen",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 32,
+      "section": "Bildgenerierung",
+      "status": "offen",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 33,
+      "section": "Native ChatGPT-Funktionen",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 34,
+      "section": "Adaptive Runtime Selection",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 35,
+      "section": "Model Router 2.0",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 36,
+      "section": "Reasoning Router",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 37,
+      "section": "Routing-Entscheidungen",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 38,
+      "section": "Resource Center",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 39,
+      "section": "Ressourcenmodi",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 40,
+      "section": "Budget Engine",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 41,
+      "section": "Gemeinsames und individuelles Gedächtnis",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 42,
+      "section": "Context Engine",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 43,
+      "section": "Projektgedächtnis",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 44,
+      "section": "Experience Engine",
+      "status": "offen",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 45,
+      "section": "Gedächtnisqualität",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 46,
+      "section": "Acceptance Engine",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 47,
+      "section": "Evidence Engine",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 48,
+      "section": "Independent Reviewer",
+      "status": "offen",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 49,
+      "section": "Gezielte Verbesserungszyklen",
+      "status": "offen",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 50,
+      "section": "Neue Hauptnavigation",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 51,
+      "section": "Design",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 52,
+      "section": "Organisation",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 53,
+      "section": "Onboarding",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 54,
+      "section": "Verständliche Sprache",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 55,
+      "section": "Integration Center",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 56,
+      "section": "Projektvernetzung",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 57,
+      "section": "Automation Engine",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 58,
+      "section": "Kontrollierte Selbstverbesserung",
+      "status": "offen",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 59,
+      "section": "Authentifizierung",
+      "status": "implementiert, Teilumfang getestet",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 60,
+      "section": "Berechtigungen",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 61,
+      "section": "Lokale Sicherheit",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 62,
+      "section": "Nutzerkontrolle",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 63,
+      "section": "Test A – Windows und Update",
+      "status": "Live-Abnahme offen",
+      "reference": "tests/"
+    },
+    {
+      "id": 64,
+      "section": "Test B – Chat-Persistenz",
+      "status": "mit Testanbieter bestanden",
+      "reference": "tests/"
+    },
+    {
+      "id": 65,
+      "section": "Test C – Laufende Anfrage",
+      "status": "mit Testanbieter bestanden",
+      "reference": "tests/"
+    },
+    {
+      "id": 66,
+      "section": "Test D – CEO-Team",
+      "status": "mit Testanbieter bestanden",
+      "reference": "tests/"
+    },
+    {
+      "id": 67,
+      "section": "Test E – Teilweiser Fehler",
+      "status": "mit Testanbieter bestanden",
+      "reference": "tests/"
+    },
+    {
+      "id": 68,
+      "section": "Test F – Codex Workspace",
+      "status": "teilweise",
+      "reference": "tests/"
+    },
+    {
+      "id": 69,
+      "section": "Test G – Werkzeuge und Anhänge",
+      "status": "teilweise",
+      "reference": "tests/"
+    },
+    {
+      "id": 70,
+      "section": "Test H – Modellrouting",
+      "status": "teilweise",
+      "reference": "tests/"
+    },
+    {
+      "id": 71,
+      "section": "Test I – Nutzungslimit",
+      "status": "teilweise",
+      "reference": "tests/"
+    },
+    {
+      "id": 72,
+      "section": "Test J – Sicherheit",
+      "status": "teilweise",
+      "reference": "tests/"
+    },
+    {
+      "id": 73,
+      "section": "Test K – Benutzeroberfläche",
+      "status": "teilweise",
+      "reference": "tests/"
+    },
+    {
+      "id": 74,
+      "section": "Live-Abnahme",
+      "status": "Live-Abnahme offen",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 75,
+      "section": "Phase P0 – Stabilisierung",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 76,
+      "section": "Phase P0 – Echte Arbeitsplattform",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 77,
+      "section": "Phase P1 – Nutzbarkeit",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 78,
+      "section": "Phase P1 – Intelligenz",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 79,
+      "section": "Phase P2 – Erweiterungen",
+      "status": "offen",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 80,
+      "section": "Kontextmanagement",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 81,
+      "section": "Entwicklungsagenten",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 82,
+      "section": "Modellauswahl bei der Entwicklung",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 83,
+      "section": "Arbeitsweise",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 84,
+      "section": "Abschluss und Auslieferung",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 85,
+      "section": "Abschlussbericht",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 86,
+      "section": "Finaler Auftrag",
+      "status": "teilweise",
+      "reference": "PROJECT_STATE.md"
+    }
+  ],
+  "legacy_0_1": [
+    {
+      "id": 1,
+      "section": "Mission",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 2,
+      "section": "Nutzererfahrung",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 3,
+      "section": "Produktprinzipien",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 4,
+      "section": "Dokumentation",
+      "priority": "P0",
+      "status": "umgesetzt",
+      "reference": "docs/research.md"
+    },
+    {
+      "id": 5,
+      "section": "Anmeldung",
+      "priority": "P0",
+      "status": "teilweise mit Testdaten geprüft, Konto offen",
+      "reference": "tests/gpt.test.ts"
+    },
+    {
+      "id": 6,
+      "section": "Machbarkeit",
+      "priority": "P0",
+      "status": "blockiert oder unvollständig",
+      "reference": "tests/gpt.test.ts"
+    },
+    {
+      "id": 7,
+      "section": "Runtimes",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 8,
+      "section": "GPT-Chat",
+      "priority": "P0",
+      "status": "teilweise mit Testdaten geprüft, Konto offen",
+      "reference": "tests/gpt.test.ts"
+    },
+    {
+      "id": 9,
+      "section": "Native Chats",
+      "priority": "P0",
+      "status": "über SIWC nicht unterstützt, manuelle Übergabe implementiert",
+      "reference": "main.tsx"
+    },
+    {
+      "id": 10,
+      "section": "Codex",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "docs/codex.md"
+    },
+    {
+      "id": 11,
+      "section": "Übergabe",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "docs/codex.md"
+    },
+    {
+      "id": 12,
+      "section": "Hierarchie",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/company.test.ts"
+    },
+    {
+      "id": 13,
+      "section": "Abteilungen",
+      "priority": "P0",
+      "status": "lokal getestet",
+      "reference": "tests/company.test.ts"
+    },
+    {
+      "id": 14,
+      "section": "Profile",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/company.test.ts"
+    },
+    {
+      "id": 15,
+      "section": "Agent Studio",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/company.test.ts"
+    },
+    {
+      "id": 16,
+      "section": "Missionen",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/missions.test.ts"
+    },
+    {
+      "id": 17,
+      "section": "DAG",
+      "priority": "P0",
+      "status": "lokal getestet",
+      "reference": "tests/missions.test.ts"
+    },
+    {
+      "id": 18,
+      "section": "Auftragsformat",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/missions.test.ts"
+    },
+    {
+      "id": 19,
+      "section": "Delegation",
+      "priority": "P0",
+      "status": "teilweise mit Testdaten geprüft, Konto offen",
+      "reference": "tests/core.test.ts, team.ts"
+    },
+    {
+      "id": 20,
+      "section": "Runtime-Routing",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/core.test.ts"
+    },
+    {
+      "id": 21,
+      "section": "Modellwahl",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/core.test.ts"
+    },
+    {
+      "id": 22,
+      "section": "Reasoning",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/core.test.ts"
+    },
+    {
+      "id": 23,
+      "section": "Eskalation",
+      "priority": "P0",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 24,
+      "section": "Literatur",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "docs/research.md"
+    },
+    {
+      "id": 25,
+      "section": "Gedächtnis",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/company.test.ts"
+    },
+    {
+      "id": 26,
+      "section": "Provenienz",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/company.test.ts"
+    },
+    {
+      "id": 27,
+      "section": "Retrieval",
+      "priority": "P1",
+      "status": "lokal getestet",
+      "reference": "tests/company.test.ts"
+    },
+    {
+      "id": 28,
+      "section": "Repository-Wissen",
+      "priority": "P1",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 29,
+      "section": "Nutzung",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "server.ts"
+    },
+    {
+      "id": 30,
+      "section": "Modi",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/core.test.ts"
+    },
+    {
+      "id": 31,
+      "section": "Scheduler",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/missions.test.ts"
+    },
+    {
+      "id": 32,
+      "section": "Effizienz",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 33,
+      "section": "Anforderungen",
+      "priority": "P1",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 34,
+      "section": "Reviewer",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/missions.test.ts"
+    },
+    {
+      "id": 35,
+      "section": "Korrekturen",
+      "priority": "P1",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 36,
+      "section": "Belege",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/missions.test.ts"
+    },
+    {
+      "id": 37,
+      "section": "Erfahrungen",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 38,
+      "section": "Labor",
+      "priority": "P2",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 39,
+      "section": "Vergleichsgruppen",
+      "priority": "P2",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 40,
+      "section": "Regeländerungen",
+      "priority": "P2",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 41,
+      "section": "Selbstverbesserung",
+      "priority": "P2",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 42,
+      "section": "Projekte",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/company.test.ts"
+    },
+    {
+      "id": 43,
+      "section": "GitHub",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "github.ts, tests/github.test.ts"
+    },
+    {
+      "id": 44,
+      "section": "Worktrees",
+      "priority": "P2",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 45,
+      "section": "Integrationen",
+      "priority": "P2",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 46,
+      "section": "Design",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 47,
+      "section": "Navigation",
+      "priority": "P1",
+      "status": "lokal getestet",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 48,
+      "section": "Zentrale",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 49,
+      "section": "Executive Chat",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "main.tsx"
+    },
+    {
+      "id": 50,
+      "section": "Conversations",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "main.tsx"
+    },
+    {
+      "id": 51,
+      "section": "Organigramm",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 52,
+      "section": "Profildetails",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 53,
+      "section": "Missionsansicht",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 54,
+      "section": "Modellansicht",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 55,
+      "section": "Ressourcen",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 56,
+      "section": "Wissensoberfläche",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 57,
+      "section": "Palette",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "main.tsx"
+    },
+    {
+      "id": 58,
+      "section": "Onboarding",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "main.tsx"
+    },
+    {
+      "id": 59,
+      "section": "Autonomie",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "server.ts"
+    },
+    {
+      "id": 60,
+      "section": "Berechtigungen",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "server.ts"
+    },
+    {
+      "id": 61,
+      "section": "Audit",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "server.ts"
+    },
+    {
+      "id": 62,
+      "section": "Sicherheit",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "server.ts"
+    },
+    {
+      "id": 63,
+      "section": "Technik",
+      "priority": "P1",
+      "status": "umgesetzt",
+      "reference": "package.json, tests/"
+    },
+    {
+      "id": 64,
+      "section": "Struktur",
+      "priority": "P1",
+      "status": "umgesetzt",
+      "reference": "package.json, tests/"
+    },
+    {
+      "id": 65,
+      "section": "Datenmodell",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/core.test.ts"
+    },
+    {
+      "id": 66,
+      "section": "Ereignisse",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "server.ts"
+    },
+    {
+      "id": 67,
+      "section": "Recovery",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/missions.test.ts"
+    },
+    {
+      "id": 68,
+      "section": "Automatisierung",
+      "priority": "P2",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 69,
+      "section": "Workflow Studio",
+      "priority": "P2",
+      "status": "teilweise implementiert",
+      "reference": "tests/missions.test.ts"
+    },
+    {
+      "id": 70,
+      "section": "Phase 0",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/gpt.test.ts"
+    },
+    {
+      "id": 71,
+      "section": "Phase 1",
+      "priority": "P0",
+      "status": "blockiert oder unvollständig",
+      "reference": "tests/gpt.test.ts"
+    },
+    {
+      "id": 72,
+      "section": "Phase 2",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/core.test.ts, team.ts"
+    },
+    {
+      "id": 73,
+      "section": "Phase 3",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/core.test.ts"
+    },
+    {
+      "id": 74,
+      "section": "Phase 4",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/company.test.ts"
+    },
+    {
+      "id": 75,
+      "section": "Phase 5",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/missions.test.ts"
+    },
+    {
+      "id": 76,
+      "section": "Phase 6",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 77,
+      "section": "Phase 7",
+      "priority": "P2",
+      "status": "teilweise implementiert",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 78,
+      "section": "Erweiterungen",
+      "priority": "P2",
+      "status": "offen",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 79,
+      "section": "Entwicklungsagenten",
+      "priority": "P1",
+      "status": "umgesetzt",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 80,
+      "section": "Entwicklungseffizienz",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 81,
+      "section": "Privates GitHub-Repository",
+      "priority": "P1",
+      "status": "blockiert oder unvollständig",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 82,
+      "section": "Dokumentation",
+      "priority": "P1",
+      "status": "umgesetzt",
+      "reference": "README.md, START-NEXUS.cmd"
+    },
+    {
+      "id": 83,
+      "section": "Windows-Start",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "README.md, START-NEXUS.cmd"
+    },
+    {
+      "id": 84,
+      "section": "Installation",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "README.md, START-NEXUS.cmd"
+    },
+    {
+      "id": 85,
+      "section": "Demo",
+      "priority": "P1",
+      "status": "lokal getestet",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 86,
+      "section": "Testabdeckung",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "package.json, tests/"
+    },
+    {
+      "id": 87,
+      "section": "E2E Chat",
+      "priority": "P0",
+      "status": "blockiert oder unvollständig",
+      "reference": "tests/gpt.test.ts"
+    },
+    {
+      "id": 88,
+      "section": "E2E Organisation",
+      "priority": "P0",
+      "status": "teilweise implementiert",
+      "reference": "tests/core.test.ts, team.ts"
+    },
+    {
+      "id": 89,
+      "section": "E2E GPT und Codex",
+      "priority": "P0",
+      "status": "blockiert oder unvollständig",
+      "reference": "docs/codex.md"
+    },
+    {
+      "id": 90,
+      "section": "E2E Wissen",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/company.test.ts"
+    },
+    {
+      "id": 91,
+      "section": "E2E Limit",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "tests/core.test.ts"
+    },
+    {
+      "id": 92,
+      "section": "E2E Sicherheit",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "server.ts"
+    },
+    {
+      "id": 93,
+      "section": "Visuelle Prüfung",
+      "priority": "P1",
+      "status": "lokal getestet",
+      "reference": "tests/ui.mjs, docs/screens"
+    },
+    {
+      "id": 94,
+      "section": "Abnahme 1.0",
+      "priority": "P0",
+      "status": "Abnahme offen",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 95,
+      "section": "Fortsetzung",
+      "priority": "P1",
+      "status": "teilweise implementiert",
+      "reference": "NEXT_ACTION.md"
+    },
+    {
+      "id": 96,
+      "section": "Bericht",
+      "priority": "P1",
+      "status": "umgesetzt",
+      "reference": "PROJECT_STATE.md"
+    },
+    {
+      "id": 97,
+      "section": "Gesamtauftrag",
+      "priority": "P0",
+      "status": "Abnahme offen",
+      "reference": "PROJECT_STATE.md"
+    }
+  ],
+  "audit": "docs/audit-04.md"
+}
