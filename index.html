@@ -4,9 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NEXUS · Personal Intelligence</title>
+    <script>
+      if (location.hostname.toLowerCase() === "faulixx11.github.io") {
+        location.replace(new URL("./docs/index.html", location.href));
+      }
+    </script>
   </head>
   <body style="margin: 0; background: #0c0f13">
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width:680px;margin:12vh auto;padding:24px;color:#eef2f6;font:17px/1.6 system-ui">
+        <h1>NEXUS</h1>
+        <p>Die lokale Arbeitsumgebung wird geladen. Auf GitHub steht die Windows-Installation bereit.</p>
+        <p><a style="color:#94ead0" href="https://faulixx11.github.io/NEXUS/docs/index.html">NEXUS-Installationsseite öffnen</a></p>
+      </main>
+    </div>
     <script type="module" src="/main.tsx"></script>
   </body>
 </html>
