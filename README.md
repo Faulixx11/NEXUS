@@ -1,3 +1,7 @@
+## [NEXUS für Windows einmalig installieren](https://raw.githubusercontent.com/Faulixx11/NEXUS/main/docs/NEXUS-Desktop.zip)
+
+ZIP komplett entpacken und **HIER-STARTEN.cmd** doppelklicken. Ab dann **NEXUS starten** auf dem Desktop verwenden. Nur Node.js 24 LTS oder 26 erforderlich. Die Desktop-Ausgabe läuft ohne Git und lädt beim Start keine Updates herunter. Für Git-Updates alternativ den folgenden Starter verwenden.
+
 # NEXUS 0.5.0 · Lokaler Arbeitsbereich
 
 [Windows-Starter laden](https://github.com/Faulixx11/NEXUS/raw/refs/heads/main/docs/NEXUS-Starter.zip) · [Einrichtung](docs/sync.md) · [Anmeldung](docs/auth.md)
