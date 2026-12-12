@@ -538,7 +538,7 @@ function App() {
         </small>
       )}
       {runtime === "ChatGPT-Team" && (
-        <small>
+        <small>Denkstufe direkt in ChatGPT wählen, falls verfügbar. 
           Lokale Rollen-Chats ohne Modellaufruf. Kopiere die Aufträge in ChatGPT
           und übernimm die Antworten manuell. Dort gelten die normalen
           ChatGPT-Limits.
@@ -640,7 +640,7 @@ function App() {
             onChange={(e) => setQuery(e.target.value)}
           />
         )}
-        {runtime === "Einfach" ? (
+        {runtime === "ChatGPT-Team" ? (page === 0 ? selectProject : null) : runtime === "Einfach" ? (
           <select
             aria-label="Denkstufe"
             value={effort}
