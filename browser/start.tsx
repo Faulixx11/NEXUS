@@ -1,3 +1,4 @@
+import Library from "../Library.tsx";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import Studio from "../Studio.tsx";
@@ -13,10 +14,11 @@ function Web() {
         <strong style={{ letterSpacing: 4, color: "var(--accent)" }}>
           ◈ NEXUS
         </strong>
-        <small>Browser · 0.6</small>
+        <small>Browser · 0.7</small>
         <a href="../index.html">Windows & Anmeldung ↗</a>
       </div>
       <h1>Arbeitsbereich</h1>
+      <Library />
       <div className="row">
         {["Studio", "Dokumente & Daten", "Teamplan"].map((n, i) => (
           <button

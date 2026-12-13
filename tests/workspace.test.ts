@@ -58,6 +58,21 @@ test("isolated repository: syntax, review, approval, conflict, rollback and path
   assert.deepEqual(diff.slice(1), ["- " + before, "+ " + text]);
   await assert.rejects(workspace("ws.apply", { id, file, approval }));
   const params = { id, file, approval, confirm: true };
+  await assert.rejects(
+    workspace("ws.test", { ...params, include: "a+b", confirm: false }),
+    /Freigabe|freigabe/,
+  );
+  const bad = await workspace("ws.test", { ...params, include: "a-b" });
+  assert.equal(bad.passed, false);
+  await assert.rejects(workspace("ws.apply", params), /Prüfung/);
+  const report = await workspace("ws.test", {
+    ...params,
+    include: "a+b",
+    exclude: "a-b",
+  });
+  assert.equal(report.passed, true);
+  assert.equal(report.checks.length, 2);
+  assert.equal(readFileSync(path, "utf8"), before);
   const { undo } = await workspace("ws.apply", params);
   assert.equal(readFileSync(path, "utf8"), text);
   assert.equal(

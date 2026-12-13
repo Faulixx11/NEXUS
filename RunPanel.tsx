@@ -1,3 +1,4 @@
+import { record } from "./artifacts.ts";
 import { useState } from "react";
 export default function RunPanel({ runs, open, stop, resume, disabled }: any) {
   const [filter, set] = useState(false);
@@ -74,6 +75,7 @@ export default function RunPanel({ runs, open, stop, resume, disabled }: any) {
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(file);
                 a.download = "Bericht-" + r.id + ".json";
+                void record(file, a.download);
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(a.href), 1000);
               }}

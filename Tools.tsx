@@ -1,3 +1,4 @@
+import { record } from "./artifacts.ts";
 import { useState } from "react";
 import { zipSync, strToU8 } from "fflate";
 function doc(text: string) {
@@ -52,6 +53,7 @@ export default function Tools({ initial = "" }: { initial?: string }) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([bytes]));
     a.download = "NEXUS." + ext;
+    void record(new Blob([bytes]), a.download);
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
     show(

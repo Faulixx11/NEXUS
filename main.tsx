@@ -1,3 +1,7 @@
+import LocalCanvas from "./LocalCanvas.tsx";
+import Library from "./Library.tsx";
+import { bindArtifacts, record } from "./artifacts.ts";
+import { orchestrate } from "./intelligence.ts";
 import FlowPanel from "./FlowPanel.tsx";
 import Cabinet from "./Cabinet.tsx";
 import Studio from "./Studio.tsx";
@@ -111,6 +115,7 @@ function download(data: any) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)]));
   a.download = "nexus.json";
+  void record(new Blob([JSON.stringify(data, null, 2)]), a.download);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -185,6 +190,7 @@ function App() {
   const [expert, expand] = preference("expert", false);
   const [inspect, inspectSet] = preference("inspect", false);
 
+  const [thread, threadSet] = useState("");
   const [account, choose] = useState("");
   const [folder, setFolder] = useState("");
   const [who, setWho] = useState("");
@@ -306,6 +312,11 @@ function App() {
   }, [live]);
   if (!d) return <main>{msg || "NEXUS startet …"}</main>;
   const c = d.chats.find((x: any) => x.id === id);
+  bindArtifacts(
+    [1, 16].includes(page) && c ? id : "",
+    [1, 16].includes(page) && c ? c.project : project,
+    names[page],
+  );
   const current = d.runs.find(
     (r: any) =>
       r.status === "running" && r.steps.some((step: any) => step.chat === id),
@@ -357,13 +368,14 @@ function App() {
       ["CEO-Team", "CEO Plus"].includes(chosen) &&
       !confirm(
         chosen === "CEO Plus"
-          ? graph(text, runtime === "CEO Plus" && !!query.trim())
+          ? orchestrate(text, runtime === "CEO Plus" && !!query.trim(), d)
               .map((x) => x[0] + " (" + destination(x[0], text) + ")")
               .join(" + ") +
               " → CEO (" +
               destination("CEO", text) +
               "). " +
-              (graph(text, runtime === "CEO Plus" && !!query.trim()).length +
+              (orchestrate(text, runtime === "CEO Plus" && !!query.trim(), d)
+                .length +
                 1) +
               " Plananfragen starten? Fachrollen erhalten bis zu vier vorherige Nachrichten mit je bis zu 500 Zeichen." +
               (runtime === "CEO Plus" && query.trim()
@@ -415,6 +427,7 @@ function App() {
         text,
         id: key,
         runtime: chosen,
+        persistent: chosen === "Codex" && thread === key,
         model: chosen === "Einfach" ? "" : model,
         effort,
         retry,
@@ -516,7 +529,9 @@ function App() {
   );
   const plan =
     ["CEO Plus", "ChatGPT-Team"].includes(pick(draft)) && draft.trim()
-      ? graph(draft, runtime === "CEO Plus" && !!query.trim())
+      ? runtime === "ChatGPT-Team"
+        ? graph(draft)
+        : orchestrate(draft, runtime === "CEO Plus" && !!query.trim(), d)
       : [];
   const previous = findPrevious(
     d.chats,
@@ -540,6 +555,17 @@ function App() {
       )}
       {runtime === "Auto" && calculate(draft) !== undefined && (
         <small>Lokale Rechnung · keine Modellanfrage</small>
+      )}
+      {runtime === "Codex" && page === 1 && c && (
+        <label>
+          <input
+            type="checkbox"
+            checked={thread === id}
+            onChange={(e) => threadSet(e.target.checked ? id : "")}
+          />{" "}
+          Codex-Thread lokal speichern und fortsetzen (Klartext,
+          schreibgeschützt). Zum Entfernen Chat löschen.
+        </label>
       )}
       {runtime === "Einfach" && (
         <small>
@@ -1025,6 +1051,7 @@ function App() {
                     </div>
                   )}
                   <h2>{c.title}</h2>
+                  <Library chat={id} />
                   <Handoff id={id} open={openThread} act={act} data={d} />
                   {followPanel(id)}
                   <div className="row">
@@ -1189,10 +1216,26 @@ function App() {
               </p>
             </>
           )}
+          {[9, 15, 16].includes(page) && (
+            <Library
+              open={(key) =>
+                d.chats.some((x: any) => x.id === key)
+                  ? openThread(key)
+                  : E("Ursprungschat gelöscht")
+              }
+            />
+          )}
           {page === 15 && <Atlas act={act} data={d} />}
           {page === 16 && (
             <>
+              <p>
+                Archivziel ·{" "}
+                {c
+                  ? c.title + " / " + (c.project || "Privat")
+                  : project || "Privat"}
+              </p>
               <Studio />
+              {!d.demo && <LocalCanvas api={api} />}
               <Tools initial={c?.messages.at(-1)?.content || ""} />
             </>
           )}

@@ -1,6 +1,11 @@
+import { pairedResult } from "./trials.ts";
 import { useState } from "react";
 export default function Lab({ data, act, models }: any) {
   const [agent, select] = useState("CEO");
+  const [kind, pick] = useState("");
+  const evidence = data.observations.filter(
+    (x: any) => !kind || x.taskClass === kind,
+  );
   const rule = data.rules[agent] || {};
   const options = models.map((m: any) => (
     <option key={m.id} value={m.id}>
@@ -97,6 +102,11 @@ export default function Lab({ data, act, models }: any) {
           }
         }}
       >
+        <input
+          name="expected"
+          placeholder="Optionaler exakter Solltext (nur lokal)"
+          maxLength={500}
+        />
         <textarea
           name="text"
           required
@@ -122,16 +132,78 @@ export default function Lab({ data, act, models }: any) {
         Feedback für automatische Auswahl · {data.adaptive ? "An" : "Aus"}
       </button>
       <p>
-        Ab drei Bewertungen und mindestens 75 % positiven Stimmen pro Rolle,
-        Modell, Runtime und Stufe. Die Regel ist jederzeit abschaltbar.
+        Ab drei Bewertungen mit mindestens 75 % hilfreichen Antworten je
+        Aufgabenklasse, Rolle und Runtime kann CEO Plus verwandte Fachrollen
+        bevorzugen. Für die Modellwahl gilt die Schwelle pro Modell und
+        Denkstufe. Manuelle Rollen mit @Name: Auftrag und Modellvorgaben haben
+        Vorrang. Alte Läufe ohne Aufgabenklasse bleiben außen vor.
       </p>
-      {data.observations.map((x: any, i: number) => (
-        <div className="line" key={i}>
+      <details className="panel">
+        <summary>Gepaarte Vergleiche · {data.trials.length}</summary>
+        <p>
+          Nur mit vorab definiertem Solltext. Exakte Gleichheit ohne
+          Rand-Leerzeichen, erster Lauf je Chat. Unvollständige Paare bleiben
+          außen vor. Zweiseitiger exakter McNemar-Test, explorativ. Kleine oder
+          abhängige Stichproben und mehrere Vergleiche erlauben keine allgemeine
+          Rangfolge.
+        </p>
+        {pairedResult(data.trials).map((g) => (
+          <p key={g.key}>
+            {g.key} · n={g.n} · nur A richtig {g.a} · nur B richtig {g.b} ·
+            beide richtig {g.both} · p={g.p?.toPrecision(3) ?? "–"}
+          </p>
+        ))}
+        {data.trials.map((t: any) => (
+          <p key={t.batch}>
+            {t.batch} ·{" "}
+            {[t.a, t.b]
+              .map((x) =>
+                [
+                  x.model,
+                  x.pass == null ? x.status : x.pass ? "Treffer" : "Abweichung",
+                  String(x.tokens ?? "–") + " Tokens",
+                  String(x.ms ?? "–") + " ms",
+                ].join(" "),
+              )
+              .join(" / ")}
+          </p>
+        ))}
+      </details>
+      <h2>Kompetenz nach Aufgabe</h2>
+      <p>
+        Nur abgeschlossene Antworten. Bewertungen sind subjektiv. Unterschiede
+        bei Aufträgen, Kontext und kleinen Stichproben begrenzen den Vergleich.
+      </p>
+      <select
+        aria-label="Aufgabenklasse"
+        value={kind}
+        onChange={(e) => pick(e.target.value)}
+      >
+        <option value="">Alle Aufgabenklassen</option>
+        {Array.from(
+          new Set<string>(data.observations.map((x: any) => x.taskClass)),
+        ).map((k) => (
+          <option key={k}>{k}</option>
+        ))}
+      </select>
+      {!evidence.length && (
+        <p>Noch keine abgeschlossenen Antworten für diese Auswahl.</p>
+      )}
+      {evidence.map((x: any, i: number) => (
+        <div className="line row" key={i}>
+          <strong>{x.taskClass}</strong>
           {x.agent || "Chat"} · {x.runtime} · {x.model} ·{" "}
           {x.effort || "Standard"}
           <small>
             {x.n} Antworten · {x.positive}/{x.rated} hilfreich · Ø {x.ms} ms ·{" "}
-            {x.tokens ?? "–"} Tokens
+            {x.tokens ?? "–"} gemeldete Tokens
+          </small>
+          <small>
+            {x.rated < 3
+              ? "Weitere Antworten bewerten."
+              : x.positive / x.rated < 0.75
+                ? "Fehlbewertungen prüfen und dieselbe Aufgabe mit einer zweiten Konfiguration vergleichen."
+                : "Positives Signal. Vor einer festen Regel mit neuen Aufgaben gegenprüfen."}
           </small>
         </div>
       ))}

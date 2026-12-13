@@ -37,7 +37,7 @@ export function graph(text: string, research = false) {
         "Entwirf den primären Nutzerweg samt Leer- und Fehlerzuständen, Tastaturbedienung und überprüfbaren Interaktionskriterien.",
       );
     if (
-      /software|repo|code|programm|bug|datenbank|architektur|frontend|backend|schnittstelle|implementier/i.test(
+      /debug|fehlersuche|bug|software|repo|code|programm|bug|datenbank|architektur|frontend|backend|schnittstelle|implementier/i.test(
         text,
       )
     )
@@ -91,17 +91,182 @@ export function graph(text: string, research = false) {
     return [agent, task, ...deps];
   });
 }
+const families = [
+  [
+    "Fehleranalyse",
+    /debug|fehlersuche|fehlerursache|bug|stacktrace/i,
+    ["Debugging Specialist", "Software Architect", "Backend Developer"],
+  ],
+  [
+    "Datenbanken",
+    /datenbank|sqlite|postgres|\bsql\b/i,
+    ["Database Engineer", "Software Architect", "Backend Developer"],
+  ],
+  [
+    "Entwicklung",
+    /software|code|repo|frontend|backend|architektur|programmier|schnittstelle|implementier/i,
+    [
+      "Software Architect",
+      "Frontend Developer",
+      "Backend Developer",
+      "Integration Engineer",
+    ],
+  ],
+  [
+    "Qualität",
+    /testplan|tests?\b|regression|qualitätsprüfung|abnahme/i,
+    ["Test Engineer", "Code Reviewer"],
+  ],
+  [
+    "Lernen",
+    /lern|schule|unterricht|übung|curriculum/i,
+    [
+      "Curriculum Designer",
+      "Learning Scientist",
+      "Exercise Designer",
+      "Subject Specialist",
+    ],
+  ],
+  [
+    "Design",
+    /design|layout|oberfläche|ux\b|barrierefrei/i,
+    ["UX Designer", "UI Designer", "Creative Director"],
+  ],
+  [
+    "Recherche",
+    /studie|forschung|quelle|wissenschaft|literatur/i,
+    ["Scientific Analyst", "Researcher", "Literature Reviewer"],
+  ],
+  [
+    "Sicherheit",
+    /datenschutz|sicherheit|security|berechtigung/i,
+    ["Security Reviewer"],
+  ],
+  [
+    "Planung",
+    /plane|planung|strategie|roadmap/i,
+    ["Project Planner", "Product Manager", "Strategic Analyst"],
+  ],
+] as const;
+
+export function taskClass(text: string, agent: string, delegated = false) {
+  if (delegated && agent === "Requirements Auditor") return "Abnahme";
+  const matching = families.filter(([, , names]) =>
+    names.some((n) => n === agent),
+  );
+  const detected = families.find(([, pattern]) => pattern.test(text));
+  if (delegated && matching.length)
+    return (matching.find(([, re]) => re.test(text)) ?? matching[0])[0];
+  return detected?.[0] ?? matching[0]?.[0] ?? "Allgemein";
+}
+
+type Evidence = {
+  agent: string;
+  taskClass: string;
+  rated: number;
+  positive: number;
+  n: number;
+  ms: number;
+  runtime: string;
+  model: string;
+  effort: string | null;
+};
+type PlanContext = {
+  adaptive: boolean;
+  observations: Evidence[];
+  agents: { name: string; enabled: boolean }[];
+  rules: Record<string, any>;
+};
+export function orchestrate(
+  text: string,
+  research: boolean,
+  data: PlanContext,
+) {
+  const plan = graph(text, research);
+  // Never substitute explicitly requested agents, reviewers or the Crossref recipient.
+  if (!data.adaptive || /^\s*@[^:\n]{1,90}:/m.test(text)) return plan;
+  const replacement = new Map<string, string>();
+  const used = new Set(plan.map((row) => row[0]));
+  for (const [role] of plan) {
+    if (
+      [
+        "Scientific Analyst",
+        "Test Engineer",
+        "Security Reviewer",
+        "Requirements Auditor",
+      ].includes(role)
+    )
+      continue;
+    const kind = taskClass(text, role, true);
+    const group = families.find(([k]) => k === kind);
+    if (!group || !data.agents.some((a) => a.name === role && a.enabled))
+      continue;
+    if (Object.values(data.rules[role] || {}).some(Boolean)) continue;
+    const runtime = teamRuntime(role, text);
+    const candidates = group[2]
+      .flatMap((name) => {
+        if (
+          (name !== role && used.has(name)) ||
+          !data.agents.some((a) => a.enabled && a.name === name)
+        )
+          return [];
+        if (teamRuntime(name, text, data.rules[name]?.runtime) !== runtime)
+          return [];
+        const rows = data.observations.filter(
+          (o) =>
+            o.agent === name && o.taskClass === kind && o.runtime === runtime,
+        );
+        const n = rows.reduce((n, r) => n + r.rated, 0),
+          helpful = rows.reduce((n, r) => n + r.positive, 0);
+        return n >= 3 && helpful / n >= 0.75
+          ? [{ name, score: (helpful + 1) / (n + 2) }]
+          : [];
+      })
+      .sort((a, b) => b.score - a.score);
+    if (candidates[0]) {
+      replacement.set(role, candidates[0].name);
+      used.add(candidates[0].name);
+    }
+  }
+  return plan.map(([name, task, ...deps]) => [
+    replacement.get(name) ?? name,
+    task,
+    ...deps.map((d) => replacement.get(d) ?? d),
+  ]);
+}
+
+export function correctionDraft(
+  s: { task: string; agent: string; answer?: number; error?: string },
+  issue: string,
+) {
+  return [
+    "Gezielte Korrektur für " +
+      (s.agent || "Chat") +
+      (s.answer ? " · Antwort #" + s.answer : ""),
+    "Teilauftrag: " + s.task.slice(0, 600),
+    "Befund: " +
+      (issue.trim() || s.error || "[konkreten Fehler ergänzen]").slice(0, 900),
+    "Ändere nur den betroffenen Abschnitt. Bewahre korrekte Teile. Zeige die korrigierte Fassung und wie der Befund geprüft wurde. Kennzeichne offene Prüfungen.",
+  ].join("\n");
+}
+
 export function observations(db: DatabaseSync) {
   return db
     .prepare(
-      `SELECT json_extract(s.value,'$.agent') agent,json_extract(s.value,'$.model') model,json_extract(s.value,'$.runtime') runtime,json_extract(s.value,'$.effort') effort,count(*) n, count(m.rating) rated, sum(case when m.rating=1 then 1 else 0 end) positive,round(avg(json_extract(s.value,'$.ms'))) ms,sum(json_extract(s.value,'$.tokens')) tokens FROM executions e,json_each(e.data,'$.steps') s JOIN messages m ON m.n=json_extract(s.value,'$.answer') AND m.chat=json_extract(s.value,'$.chat') GROUP BY agent,model,runtime,effort ORDER BY rated DESC`,
+      `SELECT coalesce(json_extract(s.value,'$.taskClass'),'Altbestand') taskClass, json_extract(s.value,'$.agent') agent,json_extract(s.value,'$.model') model,json_extract(s.value,'$.runtime') runtime,json_extract(s.value,'$.effort') effort,count(*) n, count(m.rating) rated, sum(case when m.rating=1 then 1 else 0 end) positive,round(avg(json_extract(s.value,'$.ms'))) ms,sum(json_extract(s.value,'$.tokens')) tokens FROM executions e,json_each(e.data,'$.steps') s JOIN messages m ON m.n=json_extract(s.value,'$.answer') AND m.chat=json_extract(s.value,'$.chat') WHERE json_extract(s.value,'$.status')='completed' AND m.role='assistant' GROUP BY taskClass,agent,model,runtime,effort ORDER BY rated DESC`,
     )
     .all();
 }
-export function recommendation(rows: any[], agent: string, runtime: string) {
+export function recommendation(
+  rows: any[],
+  agent: string,
+  runtime: string,
+  kind?: string,
+) {
   return rows
     .filter(
       (x) =>
+        (!kind || x.taskClass === kind) &&
         x.agent === agent &&
         x.runtime === runtime &&
         x.rated >= 3 &&

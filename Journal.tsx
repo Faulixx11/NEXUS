@@ -1,3 +1,4 @@
+import { record } from "./artifacts.ts";
 import React, { useEffect, useState } from "react";
 import { Folder, Download, ArrowUpRight } from "lucide-react";
 
@@ -28,6 +29,10 @@ function markdown(rows: any[]) {
     }),
   );
   el.click();
+  void record(
+    new Blob(["# Lokales Gesprächsjournal · ungeprüfte Auszüge\n\n" + body]),
+    el.download,
+  );
   setTimeout(() => URL.revokeObjectURL(el.href), 1000);
 }
 export default function Journal({ data, open, search }: Props) {

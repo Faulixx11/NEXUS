@@ -2,7 +2,14 @@ import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 
 type Provider = "Wikipedia" | "Crossref";
-type Hit = { title: string; url: string; excerpt: string; attribution: string };
+type Hit = {
+  evidence?: Evidence;
+  evidenceError?: string;
+  title: string;
+  url: string;
+  excerpt: string;
+  attribution: string;
+};
 type Source = {
   provider: Provider;
   query: string;
@@ -10,6 +17,7 @@ type Source = {
   hits: Hit[];
 };
 type Report = {
+  deep?: boolean;
   id: string;
   created: number;
   questions: string[];
@@ -98,6 +106,9 @@ async function lookup(provider: Provider, query: string) {
         }
       : { "query.bibliographic": query, rows: "3" },
   ).toString();
+  return parse(provider, await fetchJSON(url));
+}
+async function fetchJSON(url: URL) {
   const res = await fetch(url, {
     headers: {
       Accept: "application/json",
@@ -124,8 +135,160 @@ async function lookup(provider: Provider, query: string) {
     }
     chunks.push(value);
   }
-  return parse(provider, JSON.parse(Buffer.concat(chunks).toString("utf8")));
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
+type Evidence = {
+  revision: string;
+  license: string;
+  characters: number;
+  passages: string[];
+  overlappingTerms: string[];
+  matchingDOIs: string[];
+  limitations: string;
+};
+function terms(text: string) {
+  const omit = new Set([
+    "oder",
+    "unter",
+    "durch",
+    "eine",
+    "einer",
+    "einen",
+    "werden",
+    "wird",
+    "diese",
+    "dieser",
+    "sich",
+    "auch",
+    "nach",
+    "über",
+    "welche",
+    "welcher",
+    "dass",
+    "sind",
+    "the",
+    "with",
+    "that",
+    "from",
+    "this",
+  ]);
+  return new Set(
+    (text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []).filter(
+      (w) => !omit.has(w),
+    ),
+  );
+}
+function citation(raw: unknown) {
+  if (typeof raw !== "string") return "";
+  try {
+    const url = new URL(raw);
+    if (
+      /^(?:https?:)$/.test(url.protocol) &&
+      /^(dx\.)?doi\.org$/.test(url.hostname)
+    )
+      return decodeURIComponent(url.pathname.slice(1)).toLowerCase();
+  } catch {}
+  return "";
+}
+// Only use numeric page IDs from the search. Never request a URL from article content.
+async function enrich(report: Report) {
+  const pages = new Map<string, any>();
+  let stopped = report.sources.some(
+    (s) => s.provider === "Wikipedia" && s.error,
+  );
+  for (const source of report.sources) {
+    if (source.provider !== "Wikipedia" || !source.hits[0]) continue;
+    const hit = source.hits[0];
+    const pageid = new URL(hit.url).searchParams.get("curid")!;
+    if (!pages.has(pageid)) {
+      if (stopped) {
+        hit.evidenceError = "Nach Abruffehler ausgelassen";
+        continue;
+      }
+      const url = new URL("https://de.wikipedia.org/w/api.php");
+      url.search = new URLSearchParams({
+        action: "query",
+        format: "json",
+        formatversion: "2",
+        pageids: pageid,
+        prop: "extracts|info|extlinks",
+        explaintext: "1",
+        ellimit: "200",
+      }).toString();
+      try {
+        pages.set(pageid, await fetchJSON(url));
+      } catch (e) {
+        stopped = true;
+        hit.evidenceError =
+          "Artikelabruf fehlgeschlagen" +
+          (e instanceof Error && /^HTTP \d{3}$/.test(e.message)
+            ? " · " + e.message
+            : "");
+        continue;
+      }
+    }
+    const response = pages.get(pageid);
+    const page = response?.query?.pages?.[0];
+    if (
+      page?.pageid !== Number(pageid) ||
+      !Number.isSafeInteger(page.lastrevid) ||
+      page.lastrevid <= 0 ||
+      typeof page.extract !== "string" ||
+      !page.extract.trim()
+    ) {
+      hit.evidenceError = "Artikeltext oder Version fehlt";
+      continue;
+    }
+    const body = page.extract.slice(0, 120000);
+    const keys = terms(source.query);
+    const clauses = body
+      .split(/(?<=[.!?])\s+|\n+/gu)
+      .map((text: string) => text.trim())
+      .filter((text: string) => text.length > 35) as string[];
+    const ranked = clauses
+      .map((text) => {
+        const excerpt = text.length > 550 ? text.slice(0, 550) + "…" : text;
+        const words = terms(excerpt);
+        return { excerpt, score: [...keys].filter((w) => words.has(w)).length };
+      })
+      .filter((c) => c.score)
+      .sort((a, b) => b.score - a.score);
+    const passages = [...new Set(ranked.map((c) => c.excerpt))].slice(0, 2);
+    const literature =
+      report.sources.find(
+        (s) => s.query === source.query && s.provider === "Crossref",
+      )?.hits ?? [];
+    const termsInLiterature = terms(
+      literature.map((h) => h.title + " " + h.excerpt).join(" "),
+    );
+    const overlappingTerms = [...terms(passages.join(" "))]
+      .filter((w) => termsInLiterature.has(w))
+      .slice(0, 10);
+    const links = new Set(
+      (Array.isArray(page.extlinks) ? page.extlinks : [])
+        .slice(0, 200)
+        .map((entry: any) => citation(entry?.url)),
+    );
+    const matchingDOIs = literature
+      .filter((h) => links.has(citation(h.url)))
+      .map((h) => h.url);
+    hit.evidence = {
+      revision: "https://de.wikipedia.org/w/index.php?oldid=" + page.lastrevid,
+      license: "https://creativecommons.org/licenses/by-sa/4.0/",
+      characters: body.length,
+      passages,
+      overlappingTerms,
+      matchingDOIs,
+      limitations:
+        "Wikipedia-Klartext" +
+        (body.length < page.extract.length
+          ? " auf 120.000 Zeichen gekürzt"
+          : "") +
+        ". Bis zu zwei Sätze nach Suchworttreffern, je höchstens 550 Zeichen. DOI-Vergleich mit den ersten 200 externen Links. Gemeinsame Begriffe in Passagen und Crossref-Titeln oder Abstract-Auszügen und identische DOI belegen keine inhaltliche Übereinstimmung. Keine Prüfung der Studienvolltexte.",
+    };
+  }
+}
+
 export function atlas(db: DatabaseSync) {
   db.exec(
     "CREATE TABLE IF NOT EXISTS research_reports(id TEXT PRIMARY KEY,data TEXT NOT NULL)",
@@ -136,7 +299,7 @@ export function atlas(db: DatabaseSync) {
       .prepare("SELECT data FROM research_reports ORDER BY rowid DESC")
       .all()
       .map((row) => JSON.parse(String(row.data)) as Report);
-  async function run(p: { text?: string; remove?: string }) {
+  async function run(p: { text?: string; remove?: string; deep?: boolean }) {
     if (p.remove) {
       db.prepare("DELETE FROM research_reports WHERE id=?").run(p.remove);
       return;
@@ -200,6 +363,10 @@ export function atlas(db: DatabaseSync) {
         }),
       );
       report.sources = groups.flat();
+      if (p.deep === true) {
+        report.deep = true;
+        await enrich(report);
+      }
       db.prepare("INSERT INTO research_reports VALUES(?,?)").run(
         report.id,
         JSON.stringify(report),

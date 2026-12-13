@@ -1,3 +1,4 @@
+import { record } from "./artifacts.ts";
 import React, { useState } from "react";
 import {
   Plus,
@@ -422,6 +423,10 @@ function Workspace({ page, data, act, chat }: Props) {
                     }),
                   );
                   el.download = "Wissen.json";
+                  void record(
+                    new Blob([JSON.stringify(shown, null, 2)]),
+                    el.download,
+                  );
                   el.click();
                   setTimeout(() => URL.revokeObjectURL(el.href), 5000);
                 }}

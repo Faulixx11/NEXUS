@@ -39,7 +39,7 @@ for (const f of readdirSync(".").filter(
 cpSync("dist", join(root, "dist"), { recursive: true });
 writeFileSync(
   join(root, "codex.ts"),
-  'export async function codex(a,p,d){d("export const sum=(a,b)=>a+b");return {}}',
+  'export function clearCodexThread(){};export async function codex(a,p,d){d("export const sum=(a,b)=>a+b");return {}}',
 );
 const server = join(root, "server.ts");
 writeFileSync(

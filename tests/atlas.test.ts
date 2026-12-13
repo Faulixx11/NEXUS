@@ -74,3 +74,67 @@ test("Atlas: ungültige Suchtexte lokal stoppen, Limit isolieren", async (t) => 
   assert.match(r.sources[4].error!, /ausgelassen/);
   db.close();
 });
+test("Atlas: ausführlicher Abgleich verknüpft nur echte DOI, speichert Version und teilt den Abruf", async (t) => {
+  const db = new DatabaseSync(":memory:");
+  const api = atlas(db);
+  const calls = t.mock.method(globalThis, "fetch", async (url: URL) => {
+    if (url.hostname === "api.crossref.org")
+      return Response.json({
+        message: {
+          items: [
+            { title: ["Schlaf und Gedächtnis"], DOI: "10.1234/Test" },
+            { title: ["Beobachtung"], DOI: "10.1111/Zwei" },
+          ],
+        },
+      });
+    if (url.searchParams.get("pageids")) {
+      assert.equal(url.searchParams.get("pageids"), "77");
+      return Response.json({
+        query: {
+          pages: [
+            {
+              pageid: 77,
+              lastrevid: 99,
+              extract:
+                "Schlaf und Gedächtnis sind hier Gegenstand eines Tests.",
+              extlinks: [
+                { url: "https://doi.org/10.1234/test" },
+                { url: "https://invalid.invalid/10.1111/Zwei" },
+              ],
+            },
+          ],
+        },
+      });
+    }
+    return Response.json({
+      query: { search: [{ title: "Schlaf", pageid: 77 }] },
+    });
+  });
+  await api.run({ text: "Schlaf\nGedächtnis", deep: true });
+  assert.equal(calls.mock.callCount(), 5);
+  const evidence = api.list()[0].sources[0].hits[0].evidence!;
+  assert.match(evidence.revision, /oldid=99$/);
+  assert.equal(evidence.passages.length, 1);
+  assert.deepEqual(evidence.matchingDOIs, ["https://doi.org/10.1234/Test"]);
+  assert.deepEqual(evidence.overlappingTerms, ["schlaf", "gedächtnis"]);
+  db.close();
+});
+test("Atlas: Fehler beim Volltextabruf bewahrt Treffer und stoppt Folgeabrufe", async (t) => {
+  const db = new DatabaseSync(":memory:");
+  const api = atlas(db);
+  const calls = t.mock.method(globalThis, "fetch", async (url: URL) => {
+    if (url.hostname === "api.crossref.org")
+      return Response.json({ message: { items: [] } });
+    if (url.searchParams.has("pageids"))
+      return new Response("", { status: 429 });
+    return Response.json({
+      query: { search: [{ title: "Artikel", pageid: 77, snippet: "Text" }] },
+    });
+  });
+  await api.run({ text: "Erste\nZweite", deep: true });
+  assert.equal(calls.mock.callCount(), 5);
+  const hit = api.list()[0].sources[0].hits[0];
+  assert.equal(hit.excerpt, "Text");
+  assert.match(hit.evidenceError!, /429/);
+  db.close();
+});

@@ -5,7 +5,12 @@ import {
   type HistoryMetrics,
 } from "./context.ts";
 import { research } from "./sources.ts";
-import { graph, observations, recommendation } from "./intelligence.ts";
+import {
+  orchestrate,
+  observations,
+  recommendation,
+  taskClass,
+} from "./intelligence.ts";
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { archive, route } from "./core.ts";
@@ -19,6 +24,7 @@ type Adapter = (
   signal: AbortSignal,
 ) => Promise<any>;
 type Step = {
+  taskClass?: string;
   history?: HistoryMetrics;
   answer?: number;
   references?: string;
@@ -140,6 +146,7 @@ export function engine(
           ? p.query.trim()
           : "",
       runtime: p.runtime,
+      persistent: p.persistent === true,
       model: p.model,
       effort: p.effort,
       mode: store.get("mode") || "Balanced",
@@ -150,7 +157,12 @@ export function engine(
     const team = expanded || request.runtime === "CEO-Team";
     if (team && c.agent !== "CEO") throw Error("CEO-Team erfordert CEO-Chat");
     const plan = expanded
-      ? graph(text, !!request.query)
+      ? orchestrate(text, !!request.query, {
+          agents: org.state().agents,
+          adaptive: store.get("adaptive") === "yes",
+          rules: JSON.parse(String(store.get("rules") || "{}")),
+          observations: observations(db) as any,
+        })
       : team
         ? teamPlan(text)
         : [];
@@ -249,9 +261,35 @@ export function engine(
             ? ""
             : request.model || (team && rule.model) || "";
           const effort = request.effort || (team && rule.effort) || "";
+          const kind = s.taskClass ?? taskClass(text, s.agent, !root);
+          s.taskClass = kind;
+          const intended =
+            runtime === "Auto"
+              ? route(
+                  s.task + " " + text,
+                  { ...request, runtime, model: selected, effort },
+                  models,
+                ).runtime
+              : runtime;
           const suggestion =
-            store.get("adaptive") === "yes" && !simple && !selected
-              ? recommendation(observations(db), s.agent, runtime)
+            store.get("adaptive") === "yes" &&
+            !simple &&
+            !selected &&
+            request.mode !== "Manual"
+              ? recommendation(
+                  observations(db).filter(
+                    (row) =>
+                      (!effort || row.effort === effort) &&
+                      models.some(
+                        (m: any) =>
+                          m.id === row.model &&
+                          (!row.effort || m.efforts.includes(row.effort)),
+                      ),
+                  ),
+                  s.agent,
+                  intended,
+                  kind,
+                )
               : null;
           const learned =
             suggestion &&
@@ -266,14 +304,19 @@ export function engine(
               ...request,
               mode: simple ? "Balanced" : request.mode,
               model: selected || learned?.id,
-              effort,
+              effort: effort || (learned && suggestion.effort) || "",
               runtime,
             },
             models,
           );
           if (learned)
             decision.reason =
-              "Owner-Feedback · " + suggestion.rated + " Bewertungen";
+              "Owner-Feedback · " +
+              kind +
+              " · " +
+              suggestion.rated +
+              " Bewertungen · " +
+              decision.reason;
           Object.assign(s, decision, {
             start: Date.now(),
             status: "running",
@@ -366,7 +409,13 @@ export function engine(
           let checkpoint = 0;
           const result = await (decision.runtime === "GPT" ? gpt : codex)(
             "run",
-            { ...decision, messages },
+            {
+              ...decision,
+              messages,
+              ...(decision.runtime === "Codex"
+                ? { chatId: s.chat, persistent: request.persistent === true }
+                : {}),
+            },
             (chunk) => {
               s.output += chunk;
               if (root) delta(chunk);

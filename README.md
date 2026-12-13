@@ -1,15 +1,25 @@
-# NEXUS 0.6.0 · 13. Dezember 2026
+# NEXUS 0.7.0 · 13. Dezember 2026
 
 [Direkt im Browser arbeiten](https://faulixx11.github.io/NEXUS/docs/app/) · [Lokale App einrichten](https://faulixx11.github.io/NEXUS/docs/index.html)
 
-**Browser** – Studio mit drei Szenen, bearbeitbaren Titeln, Farben und Zeitpunkten, SVG, PNG und Video über MediaRecorder (MP4 oder WebM je Browser). Dokumente als DOCX, Markdown oder JSON. Statistik für eine Zahlenspalte. Regelbasierter Teamplan. Keine Anmeldung oder Installation. Vor dem Verlassen exportieren, Browserprojekte sind flüchtig.
+## Neu in 0.7.0
+
+- **ORCHESTRA** kann nach Aktivierung im Modelllabor innerhalb derselben Aufgabenklasse und Runtime Rollen anhand von Feedback bevorzugen. Mindestens drei Bewertungen und 75 % positive Rückmeldungen sind erforderlich. Manuelle Auswahl hat Vorrang. Fehler liefern editierbare Korrekturaufträge.
+- **FORGE** kann Codex-Threads pro Chat und Konto wieder aufnehmen. Der Zugriff bleibt lesend. Vor dem Übernehmen eines Entwurfs im Coding Workspace lassen sich erwartete und verbotene Textstellen in einer temporären Kopie prüfen. Die echten Tests des Zielprojekts separat ausführen.
+- **ATLAS** kann für bis zu drei Wikipedia-Treffer Textstellen und Revisionslinks erfassen und DOI mit Crossref abgleichen. Eine Übereinstimmung belegt die Quellenbeziehung. Methodik und fachliche Aussagen selbst prüfen.
+- **STUDIO** unterstützt eigene Tonspuren, drei Seitenverhältnisse und den Austausch von Projekten einschließlich Audio als JSON. Exportformate hängen vom Browser ab. Lokal optional ein PNG über ein selbst eingerichtetes AUTOMATIC1111 mit API auf 127.0.0.1:7860 erzeugen. Nur mit vertrauenswürdigem Modell und Dienst nutzen. Kein automatischer Download.
+- **EVOLUTION** vergleicht bei vorgegebener Referenz zwei Antworten auf exakte Übereinstimmung. Der gepaarte McNemar-Test setzt unabhängige Aufgabenpaare voraus. Zwei genehmigte Modellaufrufe je Paar verbrauchen Kontingent. Der Test misst keine allgemeine Modellqualität.
+- **FLOW** kombiniert bis zu sechs lokale Bausteine für Bewertungen, Checklisten, Fehler, Berichte, Bedingungen und Postfach. Der Server muss laufen. Verpasste Termine werden gebündelt.
+- **Dateibibliothek** speichert unterstützte Exporte bis 100 MiB je Datei mit Version und SHA-256 im jeweiligen Browserprofil (IndexedDB). GitHub Pages und lokale App sind getrennt. Chatlöschung und SQLite-Sicherung umfassen diese Kopien nicht. Vertrauliche Dateien separat löschen und wichtige Ergebnisse extern sichern. Browserdaten löschen entfernt auch die Bibliothek.
+
+**Browser** – Studio mit drei Szenen, bearbeitbaren Titeln, Farben und Zeitpunkten, SVG, PNG und Video über MediaRecorder (MP4 oder WebM je Browser). Dokumente als DOCX, Markdown oder JSON. Statistik für eine Zahlenspalte. Regelbasierter Teamplan. Keine Anmeldung oder Installation. Vor dem Verlassen das Projekt als JSON sichern.
 
 **Windows** – Für dauerhafte Updates START-GITHUB.cmd aufbewahren. Vor Versionswechsel sichern und alten Server beenden. Im Git-Starter den Abruf und die geprüfte Aktualisierung bestätigen. Desktop-Installationen ohne Git benötigen das aktualisierte Paket. GitHub Pages hostet keinen lokalen Server. GPT, Codex, Anmeldung und private Daten bleiben in der lokalen App bzw. gehen bei freigegebenen Anfragen an den jeweiligen Dienst.
 
 - Conversations → Ablage. Ordner mit Eltern und Projekt- oder Rollenregel erstellen, mehrere Chats manuell zuweisen und markieren. Automatische Zuordnung erfolgt aus gespeicherten Regeln. Manuelle Zuordnungen gehen vor.
 - Chat → Auftrag & Agenten. Mission Control → Verbrauch vergleichen. Zwei abgeschlossene Läufe mit gleichem Projekt und Text auswählen. Abweichungen der gemeldeten Tokens zeigen Mehr- oder Minderverbrauch. Qualität, Verlauf und Quoten sind separat zu beurteilen.
 - Research. Eine bis drei Suchfragen eingeben. Wikipedia und Crossref erhalten die Suchbegriffe. Suchauszüge sind keine Volltextprüfung. Berichte bleiben lokal abrufbar.
-- Studio. Die letzte Chatnachricht kann als Dokumententwurf dienen. Dateien bleiben im Downloadordner. Der Browser muss während der Aufnahme im Vordergrund bleiben.
+- Studio. Die letzte Chatnachricht kann als Dokumententwurf dienen. Downloads und lokale Bibliothek getrennt verwalten. Der Browser muss während der Aufnahme im Vordergrund bleiben.
 - Automations → Flow. Lokalen Qualitätsbericht einmalig, täglich oder wöchentlich aktivieren. Verpasste Zeitpunkte werden einmalig zusammengefasst. Keine Modellaufrufe.
 - Weitere Bereiche öffnet die Expertenwerkzeuge. Modell und Denkstufe sind pro Gespräch im lokalen Browser gespeichert.
 

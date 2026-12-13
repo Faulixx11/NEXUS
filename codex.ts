@@ -2,7 +2,9 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { existsSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
+import { createHash, randomUUID } from "node:crypto";
+import { readFileSync, writeFileSync, renameSync } from "node:fs";
+import { tmpdir, homedir } from "node:os";
 import { once } from "node:events";
 
 const provider = "openai_chatgpt_plan";
@@ -97,6 +99,51 @@ export function checkTurn(turn: any) {
   );
 }
 
+const activeThreads = new Set<string>();
+function threadDirectory(chatId: string) {
+  if (typeof chatId !== "string" || !/^[-a-zA-Z0-9_]{1,100}$/.test(chatId))
+    throw Error("Chat-ID fehlt.");
+  const data =
+    process.env.NEXUS_DATA_DIR ||
+    (process.platform === "win32"
+      ? join(
+          process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"),
+          "NEXUS",
+        )
+      : join(
+          process.env.XDG_DATA_HOME || join(homedir(), ".local", "share"),
+          "nexus",
+        ));
+  return join(data, "forge", createHash("sha256").update(chatId).digest("hex"));
+}
+export function clearCodexThread(chatId: string) {
+  if (activeThreads.has(chatId)) throw Error("Codex-Thread läuft noch.");
+  rmSync(threadDirectory(chatId), { recursive: true, force: true });
+}
+export function threadRequest(
+  cwd: string,
+  model: string,
+  persist: boolean,
+  prior?: string,
+) {
+  if (prior && (!persist || !/^[-a-zA-Z0-9_]{1,160}$/.test(prior)))
+    throw Error("Lokale Codex-Thread-ID ungültig.");
+  return {
+    method: prior ? "thread/resume" : "thread/start",
+    params: {
+      cwd,
+      model,
+      modelProvider: provider,
+      approvalPolicy: "never",
+      sandbox: "read-only",
+      developerInstructions:
+        "Nur Textanalyse. Keine Werkzeuge oder Dateioperationen.",
+      ...(prior
+        ? { threadId: prior, excludeTurns: true }
+        : { ephemeral: !persist }),
+    },
+  };
+}
 async function session(
   action: string,
   p: any,
@@ -106,10 +153,23 @@ async function session(
   name = "NEXUS",
 ) {
   signal.throwIfAborted();
-  const root = mkdtempSync(join(tmpdir(), "nexus-codex-"));
+  const persist = action === "run" && p.persistent === true;
+  const root = persist
+    ? threadDirectory(p.chatId)
+    : mkdtempSync(join(tmpdir(), "nexus-codex-"));
+  const marker = join(root, "thread.json");
+  const saved =
+    persist && existsSync(marker)
+      ? JSON.parse(readFileSync(marker, "utf8"))
+      : undefined;
+  if (saved && (!saved.id || saved.account !== p.account))
+    throw Error(
+      "Codex-Thread gehört zu einem anderen Konto. Neuen Chat starten.",
+    );
+
   const cwd = join(root, "work");
-  mkdirSync(cwd);
-  mkdirSync(join(root, "config"));
+  mkdirSync(cwd, { recursive: true, mode: 0o700 });
+  mkdirSync(join(root, "config"), { recursive: true, mode: 0o700 });
   const proc = launch(root, cwd, token);
   const closed = once(proc, "close").catch(() => {});
   const reader = createInterface({ input: proc.stdout });
@@ -217,16 +277,12 @@ async function session(
     const model = p.model ? models.find((m) => m.id === p.model) : models[0];
     if (!model || (p.effort && !model.efforts.includes(p.effort)))
       throw Error("Ungültiges Codex-Modell oder Reasoning.");
-    const start = await rpc("thread/start", {
-      cwd,
-      model: model.id,
-      modelProvider: provider,
-      approvalPolicy: "never",
-      sandbox: "read-only",
-      ephemeral: true,
-      developerInstructions:
-        "Nur Textanalyse. Keine Werkzeuge oder Dateioperationen.",
-    });
+    const request = threadRequest(cwd, model.id, persist, saved?.id);
+    const start = await rpc(request.method, request.params);
+    if (saved && start.thread.id !== saved.id)
+      throw Error("Falscher Codex-Thread.");
+    if (persist && start.thread.ephemeral !== false)
+      throw Error("Persistenz durch Codex nicht bestätigt.");
     if (
       start.modelProvider !== provider ||
       start.model !== model.id ||
@@ -246,7 +302,13 @@ async function session(
       threadId,
       effort: p.effort || undefined,
       input: [
-        { type: "text", text: JSON.stringify(p.messages), text_elements: [] },
+        {
+          type: "text",
+          text: JSON.stringify(
+            saved ? [p.messages[0], p.messages.at(-1)] : p.messages,
+          ),
+          text_elements: [],
+        },
       ],
     });
     turnId = response.turn.id;
@@ -254,7 +316,22 @@ async function session(
     if (turn.id !== turnId) throw Error("Codex-Auftrag stimmt nicht überein.");
     checkTurn(turn);
     if (!text) throw Error("Leere Codex-Antwort.");
-    return { threadId, turnId, model: model.id, durationMs: turn.durationMs };
+    if (persist && !saved) {
+      const temp = marker + "." + randomUUID();
+      writeFileSync(
+        temp,
+        JSON.stringify({ id: threadId, account: p.account }),
+        { flag: "wx", mode: 0o600 },
+      );
+      renameSync(temp, marker);
+    }
+    return {
+      threadId,
+      turnId,
+      model: model.id,
+      durationMs: turn.durationMs,
+      resumed: !!saved,
+    };
   } finally {
     signal.removeEventListener("abort", stop);
     clearTimeout(timeout);
@@ -263,7 +340,7 @@ async function session(
     const kill = setTimeout(() => proc.kill("SIGKILL"), 1000);
     await closed;
     clearTimeout(kill);
-    rmSync(root, { recursive: true, force: true, maxRetries: 3 });
+    if (!persist) rmSync(root, { recursive: true, force: true, maxRetries: 3 });
   }
 }
 
@@ -303,14 +380,29 @@ export async function codex(
     }
   }
   if (action !== "run") throw Error("Unbekannte Codex-Aktion.");
-  const token = await planToken();
-  if (!token) throw Error("ChatGPT-Anmeldung erforderlich.");
-  return session(
-    action,
-    p,
-    delta,
-    AbortSignal.any([signal, sessionSignal()]),
-    token,
-    agentName,
-  );
+  const scoped = AbortSignal.any([signal, sessionSignal()]);
+  const persistent = p.persistent === true;
+  if (persistent) {
+    threadDirectory(p.chatId);
+    if (activeThreads.has(p.chatId)) throw Error("Codex-Thread bereits aktiv.");
+    activeThreads.add(p.chatId);
+  }
+  try {
+    const token = await planToken();
+    if (!token) throw Error("ChatGPT-Anmeldung erforderlich.");
+    const account = persistent
+      ? (await gpt("status", {}, delta, scoped)).account
+      : undefined;
+    if (persistent && !account) throw Error("Konto nicht verfügbar.");
+    return await session(
+      action,
+      { ...p, account },
+      delta,
+      scoped,
+      token,
+      agentName,
+    );
+  } finally {
+    if (persistent) activeThreads.delete(p.chatId);
+  }
 }

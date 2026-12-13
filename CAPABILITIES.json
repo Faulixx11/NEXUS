@@ -263,7 +263,7 @@
       "Windows nicht live getestet"
     ]
   ],
-  "release": "0.6.0",
+  "release": "0.7.0",
   "audit": "docs/audit-04.md",
   "acceptance06": {
     "A/C": "tests/reload.mjs simuliert",
@@ -276,5 +276,15 @@
     "K": "tests/policies.test.ts Rollback, keine Effizienzgarantie",
     "L": "Teilprüfungen",
     "M": "offen"
+  },
+  "acceptance07": {
+    "ORCHESTRA": "tests/evolution.test.ts · Feedback, Auswahl, Korrekturentwurf",
+    "FORGE": "tests/codex.test.ts und workspace.test.ts · Protokoll und feste Prüfungen, kein Live-Konto oder beliebiger Projektcode",
+    "ATLAS": "tests/atlas.test.ts · DOI, Textpassagen, Ausfall. Live-Stichprobe Photosynthese. Fachreview offen",
+    "STUDIO": "tests/studio.mjs · Audio, Export, Projekt. tests/image.test.ts · Eingabegrenzen, Modell offen",
+    "EVOLUTION": "tests/trials.test.ts · gepaarte Testdaten, keine Live-Studie",
+    "FLOW": "tests/flow.test.ts · begrenzte Bausteine und Zeitplan",
+    "Artefakte": "tests/web.mjs · DOCX nach Reload aus IndexedDB, keine zentrale Serversicherung",
+    "Windows": "offen"
   }
 }

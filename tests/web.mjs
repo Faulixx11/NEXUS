@@ -26,6 +26,12 @@ try {
     strFromU8(unzipSync(readFileSync(path))["word/document.xml"]),
     /NEXUS &amp; ATLAS/,
   );
+  await p.getByText(/Artefakte · 1/).click()
+  await p.reload()
+  await p.getByText(/Artefakte · 1/).click()
+  const archive=p.waitForEvent("download")
+  await p.getByText("Prüfen & laden").click()
+  assert.deepEqual(readFileSync(await (await archive).path()),readFileSync(path))
   await p.getByText("Teamplan", { exact: true }).click();
   await p.getByLabel("Auftrag").fill("Software Design");
   await p.getByText("Software Architect", { exact: true }).waitFor();

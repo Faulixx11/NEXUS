@@ -1,3 +1,4 @@
+import { record } from "./artifacts.ts";
 import React, { useState } from "react";
 import { Download, Search, Trash2 } from "lucide-react";
 import type { atlas } from "./atlas.ts";
@@ -7,21 +8,26 @@ type Props = {
   act: (action: string, p: any) => Promise<any>;
 };
 
-function download(report: Reports[number]) {
+async function download(report: Reports[number]) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }),
-  );
+  const blob = new Blob([JSON.stringify(report, null, 2)], {
+    type: "application/json",
+  });
+  a.href = URL.createObjectURL(blob);
   a.download = "Recherche-" + report.id + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  await record(blob, a.download);
 }
 export default function Atlas({ data, act }: Props) {
   const [text, set] = useState(""),
+    [deep, setDeep] = useState(false),
     [busy, lock] = useState(false),
     [error, notify] = useState("");
   const reports = data.atlas ?? [];
-  async function request(p: { text: string } | { remove: string }) {
+  async function request(
+    p: { text: string; deep: boolean } | { remove: string },
+  ) {
     if (busy) return;
     lock(true);
     notify("");
@@ -52,11 +58,22 @@ export default function Atlas({ data, act }: Props) {
           onChange={(e) => set(e.target.value)}
         />
         <div className="row" style={{ justifyContent: "space-between" }}>
-          <small>1–3 Zeilen · je 3–220 Zeichen · maximal sechs Abrufe</small>
+          <small>
+            1–3 Zeilen · je 3–220 Zeichen · maximal {deep ? 9 : 6} Abrufe
+          </small>
+          <label>
+            <input
+              type="checkbox"
+              checked={deep}
+              disabled={busy || !!data.demo}
+              onChange={(e) => setDeep(e.target.checked)}
+            />
+            Ersten Wikipedia-Artikel pro Zeile mit Crossref abgleichen
+          </label>
           <button
             className="primary"
             disabled={busy || !!data.demo || !text.trim()}
-            onClick={() => request({ text })}
+            onClick={() => request({ text, deep })}
           >
             <Search /> {busy ? "Wird verarbeitet …" : "An beide Dienste senden"}
           </button>
@@ -76,6 +93,7 @@ export default function Atlas({ data, act }: Props) {
         return (
           <details className="panel" key={r.id} open={index === 0}>
             <summary>
+              {r.deep ? "Quellenabgleich · " : ""}
               {r.questions[0]} · {new Date(r.created).toLocaleString("de-DE")}
             </summary>
             <div className="row" style={{ marginTop: 16 }}>
@@ -83,7 +101,15 @@ export default function Atlas({ data, act }: Props) {
                 {links.size} Quellen · {hits.length - links.size}{" "}
                 Mehrfachtreffer · {errors} Abrufe ohne Ergebnis wegen Fehler
               </small>
-              <button onClick={() => download(r)}>
+              <button
+                onClick={() =>
+                  download(r).catch(() =>
+                    notify(
+                      "Lokale Archivierung fehlgeschlagen. Download prüfen.",
+                    ),
+                  )
+                }
+              >
                 <Download /> JSON
               </button>
               <button
@@ -134,6 +160,76 @@ export default function Atlas({ data, act }: Props) {
                               </a>
                               <small>{h.attribution}</small>
                               {h.excerpt && <p>{h.excerpt}</p>}
+                              {h.evidenceError && (
+                                <p role="alert">{h.evidenceError}</p>
+                              )}
+                              {h.evidence && (
+                                <div>
+                                  <h6>Quellenabgleich</h6>
+                                  <p>
+                                    <a
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      href={h.evidence.revision}
+                                    >
+                                      Artikelversion ↗
+                                    </a>{" "}
+                                    ·{" "}
+                                    {h.evidence.characters.toLocaleString(
+                                      "de-DE",
+                                    )}{" "}
+                                    Zeichen ·{" "}
+                                    <a
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      href={h.evidence.license}
+                                    >
+                                      CC BY-SA 4.0
+                                    </a>
+                                  </p>
+                                  {h.evidence.passages.length ? (
+                                    h.evidence.passages.map((p) => (
+                                      <blockquote
+                                        key={p}
+                                        style={{
+                                          marginInline: 0,
+                                          paddingLeft: 14,
+                                          borderLeft: "2px solid var(--accent)",
+                                          lineHeight: 1.55,
+                                        }}
+                                      >
+                                        {p}
+                                      </blockquote>
+                                    ))
+                                  ) : (
+                                    <p>
+                                      Kein Satz mit passenden Suchbegriffen
+                                      gefunden.
+                                    </p>
+                                  )}
+                                  <p>
+                                    Gemeinsame Begriffe ·{" "}
+                                    {h.evidence.overlappingTerms.join(", ") ||
+                                      "keine gefunden"}
+                                  </p>
+                                  <p>
+                                    Identische DOI ·{" "}
+                                    {h.evidence.matchingDOIs.length
+                                      ? h.evidence.matchingDOIs.map((url) => (
+                                          <a
+                                            key={url}
+                                            href={url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                          >
+                                            {url} ↗{" "}
+                                          </a>
+                                        ))
+                                      : "keine gefunden"}
+                                  </p>
+                                  <small>{h.evidence.limitations}</small>
+                                </div>
+                              )}
                             </div>
                           ))
                         )}

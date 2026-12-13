@@ -12,7 +12,13 @@ import {
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 
-type Change = { file: string; before: string; after: string; approval: string };
+type Change = {
+  failedCheck?: boolean;
+  file: string;
+  before: string;
+  after: string;
+  approval: string;
+};
 type Project = {
   root: string;
   files: string[];
@@ -308,6 +314,85 @@ function diff(before: string, after: string) {
     ...b.slice(i, b.length - k).map((x) => "+ " + x),
   ];
 }
+// Node permissions alone do not sandbox arbitrary repository code. The child
+// reads a temporary data copy and runs only these fixed assertions.
+const assertions = `
+const fs = require("node:fs");
+const text=fs.readFileSync("draft.txt","utf8");
+const {include,exclude}=JSON.parse(fs.readFileSync("rules.json","utf8"));
+const checks=[];
+if(include)checks.push({name:"Erwarteter Text vorhanden",passed:text.includes(include)});
+if(exclude)checks.push({name:"Unerwünschter Text fehlt",passed:!text.includes(exclude)});
+process.stdout.write(JSON.stringify(checks))
+`;
+function testDraft(pr: Project, p: any) {
+  const pending = pr.pending;
+  if (
+    !pending ||
+    p.approval !== pending.approval ||
+    p.confirm !== true ||
+    p.file !== pending.file
+  )
+    throw Error("Prüffreigabe fehlt.");
+  if (load(pr, p.file).text !== pending.before) throw Error("Datei geändert.");
+  const { include = "", exclude = "" } = p;
+  if (
+    ![include, exclude].every(
+      (x) => typeof x === "string" && x.length <= 1000,
+    ) ||
+    (!include.trim() && !exclude.trim())
+  )
+    throw Error("Prüfkriterium fehlt.");
+  pending.failedCheck = true;
+  const start = Date.now(),
+    dir = mkdtempSync(join(tmpdir(), "nexus-forge-"));
+  try {
+    writeFileSync(join(dir, "draft.txt"), pending.after, {
+      flag: "wx",
+      mode: 0o600,
+    });
+    writeFileSync(
+      join(dir, "rules.json"),
+      JSON.stringify({ include, exclude }),
+      { flag: "wx", mode: 0o600 },
+    );
+    const checks = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          "--permission",
+          "--allow-fs-read=" + dir,
+          "--max-old-space-size=48",
+          "-e",
+          assertions,
+        ],
+        {
+          cwd: dir,
+          env: { SystemRoot: process.env.SystemRoot },
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "ignore"],
+          maxBuffer: 4096,
+          timeout: 3000,
+          windowsHide: true,
+        },
+      ),
+    );
+    pending.failedCheck =
+      !checks.length || checks.some((c: any) => c.passed !== true);
+    return {
+      checks,
+      passed: !pending.failedCheck,
+      version: hash(pending.after),
+      ms: Date.now() - start,
+    };
+  } catch {
+    throw Error(
+      "Isolierter Prüflauf fehlgeschlagen. Node.js 24 oder 26 prüfen.",
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 export async function workspace(action: string, p: any): Promise<any> {
   if (action === "ws.open") {
     const root = p.root;
@@ -363,6 +448,7 @@ export async function workspace(action: string, p: any): Promise<any> {
   }
   if (git(pr.root, "rev-parse", "HEAD").trim() !== pr.head)
     throw Error("HEAD geändert. Projekt erneut öffnen.");
+  if (action === "ws.test") return testDraft(pr, p);
   if (action === "ws.preview") {
     validate(p.text);
     if (p.version !== hash(text)) throw Error("Datei geändert. Neu laden.");
@@ -386,6 +472,10 @@ export async function workspace(action: string, p: any): Promise<any> {
     text !== change.before
   )
     throw Error("Freigabe fehlt oder Datei geändert.");
+  if (change.failedCheck)
+    throw Error(
+      "Prüfung fehlgeschlagen. Entwurf korrigieren oder erneut prüfen.",
+    );
   const temp = join(dirname(path), ".nexus-" + randomUUID());
   writeFileSync(temp, change.after, { flag: "wx", mode });
   try {

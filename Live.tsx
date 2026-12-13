@@ -1,4 +1,39 @@
+import { correctionDraft } from "./intelligence.ts";
 import { useState } from "react";
+function Correction({ step }: { step: any }) {
+  const [issue, set] = useState(""),
+    [copied, mark] = useState(false);
+  const draft = correctionDraft(step, issue);
+  return (
+    <details>
+      <summary>Korrekturauftrag entwerfen</summary>
+      <p>
+        Nur für diesen Schritt. Im zugehörigen Chat überprüfen und selbst
+        senden.
+      </p>
+      <textarea
+        aria-label="Konkreter Befund"
+        placeholder="Welcher Punkt ist falsch? Welche Prüfung fehlt?"
+        value={issue}
+        maxLength={900}
+        onChange={(e) => {
+          set(e.target.value);
+          mark(false);
+        }}
+      />
+      <pre style={{ whiteSpace: "pre-wrap" }}>{draft}</pre>
+      <button
+        disabled={!issue.trim() && !step.error}
+        onClick={async () => {
+          await navigator.clipboard.writeText(draft);
+          mark(true);
+        }}
+      >
+        {copied ? "Kopiert" : "Entwurf kopieren"}
+      </button>
+    </details>
+  );
+}
 export default function Live({
   data,
   open,
@@ -82,13 +117,22 @@ export default function Live({
               {s.start ? new Date(s.start).toLocaleString() : "Ausstehend"} ·{" "}
               {s.agent || "Chat"} · {s.status}
             </summary>
-            <p>{s.task}</p>
+            <p>
+              {s.taskClass || "Altbestand"} · {s.task}
+            </p>
+            <small>
+              {s.deps.length
+                ? "Eingaben von " + s.deps.join(", ")
+                : "Keine Vorgänger"}{" "}
+              · Versuche {s.attempts}
+            </small>
             <small>
               {s.project} · {s.runtime} {s.model} {s.effort} · {s.ms ?? "–"} ms
               · {s.tokens ?? "–"} Tokens
             </small>
             <p>{s.error || s.reason}</p>
             <button onClick={() => open(s.chat)}>Zum Gespräch</button>
+            {(s.answer || s.error) && <Correction step={s} />}
           </details>
         ))}
       </div>

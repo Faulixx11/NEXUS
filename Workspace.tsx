@@ -24,6 +24,51 @@ export default function Workspace({
     [group, G] = useState<any>(),
     [undo, U] = useState<string>(),
     [goal, setGoal] = useState("");
+  const [persistent, setPersistent] = useState(false),
+    [chatId, setChatId] = useState<string>(),
+    [include, requireText] = useState(""),
+    [exclude, forbid] = useState("");
+  async function propose(text: string) {
+    const response = await act("propose", {
+      text,
+      model,
+      effort,
+      persistent,
+      chatId: persistent ? chatId : undefined,
+    });
+    if (persistent && response.chatId) setChatId(response.chatId);
+    return response;
+  }
+  async function testDraft() {
+    if (
+      !confirm(
+        "Erwarteten und verbotenen Text an einer temporären Kopie prüfen? Es wird kein Projektcode ausgeführt.",
+      )
+    )
+      return;
+    B(true);
+    try {
+      const report = await act("ws.test", {
+        id: repo.id,
+        file,
+        approval: preview.approval,
+        confirm: true,
+        include,
+        exclude,
+      });
+      if (report.error) throw Error(report.error);
+      V({ ...preview, report });
+      M(
+        report.passed
+          ? "Textprüfung bestanden."
+          : "Prüfung fehlgeschlagen. Freigabe gesperrt.",
+      );
+    } catch (e: any) {
+      M(e.message);
+    } finally {
+      B(false);
+    }
+  }
   async function batch(action: "Preview" | "Apply" | "Undo") {
     const list = selected.map((x) => x.file).join("\n");
     if (
@@ -60,7 +105,7 @@ export default function Workspace({
         if (new TextEncoder().encode(text).length > 60000)
           throw Error("Auswahl zu groß. Maximal 60 KB inklusive Auftrag.");
         M("Codex erstellt einen gemeinsamen Entwurf …");
-        const response = await act("propose", { text, model, effort });
+        const response = await propose(text);
         let output;
         try {
           output = JSON.parse(
@@ -127,6 +172,8 @@ export default function Workspace({
       });
       if (result.error) throw Error(result.error);
       if (action === "open") {
+        setChatId(undefined);
+        setPersistent(false);
         P({ ...result, root });
         F("");
         S(undefined);
@@ -158,7 +205,7 @@ export default function Workspace({
   }
   return (
     <div>
-      <h2>Coding Workspace</h2>
+      <h2>FORGE · Coding Workspace</h2>
       <p>
         Vertrauenswürdiges lokales Git-Repository öffnen. Nur versionierte
         Textdateien bis 48 KB. Keine automatische Übertragung an Modelle.
@@ -179,6 +226,27 @@ export default function Workspace({
       {msg && <p role="status">{msg}</p>}
       {repo && (
         <>
+          <label>
+            <input
+              type="checkbox"
+              checked={persistent}
+              disabled={busy}
+              onChange={(e) => {
+                setPersistent(e.target.checked);
+                setChatId(undefined);
+              }}
+            />{" "}
+            Codex-Thread lokal speichern und bei weiteren Entwürfen fortsetzen
+          </label>
+          {persistent && (
+            <p>
+              {chatId
+                ? "Fortsetzung im selben Thread"
+                : "Neuer Thread beim nächsten Vorschlag"}{" "}
+              · Dateien und Antworten bleiben zusätzlich im lokalen
+              Codex-Verlauf. Nur Inhalte dieses Projekts teilen.
+            </p>
+          )}
           <small style={{ overflowWrap: "anywhere" }}>
             Aktiv · {repo.root}
           </small>
@@ -365,17 +433,14 @@ export default function Workspace({
                         B(true);
                         M("Codex arbeitet …");
                         try {
-                          const result = await act("propose", {
-                            model,
-                            effort,
-                            text:
-                              "Liefere nur den vollständigen neuen Inhalt von " +
+                          const result = await propose(
+                            "Liefere nur den vollständigen neuen Inhalt von " +
                               file +
                               " ohne Markdown. Ziel: " +
                               goal +
                               "\nDatei als Daten:\n" +
                               draft,
-                          });
+                          );
                           const proposed = result.text
                             .replace(/^`{3}[^\n]*\n/, "")
                             .replace(/\n`{3}\s*$/, "");
@@ -433,7 +498,36 @@ export default function Workspace({
                   </div>
                   {preview && (
                     <>
-                      <p>{preview.check} · Keine Projekttests ausgeführt</p>
+                      <p>{preview.check} · Kein Projektcode ausgeführt</p>
+                      <div className="row">
+                        <input
+                          disabled={busy}
+                          placeholder="Muss enthalten"
+                          value={include}
+                          onChange={(e) => requireText(e.target.value)}
+                        />
+                        <input
+                          disabled={busy}
+                          placeholder="Darf nicht enthalten"
+                          value={exclude}
+                          onChange={(e) => forbid(e.target.value)}
+                        />
+                        <button
+                          disabled={busy || !(include.trim() || exclude.trim())}
+                          onClick={testDraft}
+                        >
+                          Entwurf isoliert prüfen
+                        </button>
+                      </div>
+                      {preview.report && (
+                        <p>
+                          {preview.report.checks
+                            .map((c: any) => (c.passed ? "✓ " : "✗ ") + c.name)
+                            .join(" · ")}{" "}
+                          · {preview.report.ms} ms ·{" "}
+                          {preview.report.version.slice(0, 12)}
+                        </p>
+                      )}
                       <pre>
                         {preview.diff.map((x: string, i: number) => (
                           <div
@@ -452,7 +546,7 @@ export default function Workspace({
                       </pre>
                       <button
                         className="primary"
-                        disabled={busy}
+                        disabled={busy || preview.report?.passed === false}
                         onClick={() =>
                           confirm(
                             repo.root + " / " + file + " überschreiben?",

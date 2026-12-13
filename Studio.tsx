@@ -1,3 +1,11 @@
+import { record } from "./artifacts.ts";
+import {
+  project,
+  readProject,
+  sizes,
+  soundtrack,
+  type Aspect,
+} from "./studioProject.ts";
 import { useEffect, useRef, useState } from "react";
 import { Download, Pause, Play, RotateCcw } from "lucide-react";
 
@@ -27,12 +35,6 @@ const formats = [
   "video/webm;codecs=vp9",
   "video/webm",
 ];
-const mime =
-  typeof MediaRecorder !== "undefined" &&
-  typeof HTMLCanvasElement.prototype.captureStream === "function"
-    ? formats.find((f) => MediaRecorder.isTypeSupported(f))
-    : undefined;
-const extension = mime?.startsWith("video/mp4") ? "MP4" : "WebM";
 const indexAt = (time: number, list: typeof scenes) =>
   time >= list[2].start ? 2 : time >= list[1].start ? 1 : 0;
 
@@ -46,8 +48,10 @@ function render(
   const i = indexAt(t, list),
     scene = list[i],
     accent = scene.color;
+  const { width: w, height: h } = canvas;
+  const stacked = w !== 1280;
   const svg = [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">',
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`,
   ];
   function box(x: number, y: number, w: number, h: number, color: string) {
     ctx.fillStyle = color;
@@ -84,9 +88,9 @@ function render(
       );
     }
   }
-  box(0, 0, 1280, 720, "#0a111c");
-  for (let x = 80; x <= 1200; x += 32)
-    for (let y = 72; y < 650; y += 32) box(x, y, 1.3, 1.3, "#304050");
+  box(0, 0, w, h, "#0a111c");
+  for (let x = 80; x <= w - 80; x += 32)
+    for (let y = 72; y < h - 70; y += 32) box(x, y, 1.3, 1.3, "#304050");
   const angle = (t * Math.PI) / 5;
   // Rotating toroidal wireframe with a traveling wave along the ring.
   for (let ring = 0; ring < 98; ring++) {
@@ -108,8 +112,12 @@ function render(
         y = rad * Math.sin(phase),
         z = tube * Math.sin(u) + 46 * Math.cos(a * 2 - angle);
       const scale = 1100 / (1100 - y * Math.sin(tilt) - z * Math.cos(tilt));
-      const px = 920 + x * scale,
-        py = 355 + (y * Math.cos(tilt) - z * Math.sin(tilt)) * scale;
+      const px = (stacked ? w / 2 : 920) + x * scale * (stacked ? 0.87 : 1),
+        py =
+          (stacked ? h * 0.34 : 355) +
+          (y * Math.cos(tilt) - z * Math.sin(tilt)) *
+            scale *
+            (stacked ? 0.87 : 1);
       if (n === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
       if (vector) path += (n ? "L" : "M") + px.toFixed(2) + " " + py.toFixed(2);
@@ -122,14 +130,15 @@ function render(
       );
   }
   ctx.globalAlpha = 1;
-  const rise = 20 * Math.exp(-(t - scene.start) * 5);
+  const rise =
+    (stacked ? h - 420 - 254 : 0) + 20 * Math.exp(-(t - scene.start) * 5);
   label("N  /  0" + (i + 1), 80, 94, 23, accent, 250, true);
   box(80, 254 + rise, 70, 5, accent);
   label(scene.title, 76, 375 + rise, 108, "#f6fbff", 522, true);
   label(scene.subtitle, 80, 440 + rise, 26, "#bac8da", 510);
-  label("MOTION     /     10 S", 80, 648, 18, "#98a9be");
-  box(80, 681, 1120, 3, "#293949");
-  box(80, 681, t * 112, 3, accent);
+  label("MOTION     /     10 S", 80, h - 72, 18, "#98a9be");
+  box(80, h - 39, w - 160, 3, "#293949");
+  box(80, h - 39, (t * (w - 160)) / 10, 3, accent);
   return svg.join("") + "</svg>";
 }
 function download(blob: Blob, ext: string) {
@@ -138,6 +147,7 @@ function download(blob: Blob, ext: string) {
   link.href = url;
   link.download = "NEXUS-Studio." + ext.toLowerCase();
   link.click();
+  void record(blob, link.download);
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
@@ -148,6 +158,76 @@ export default function Studio() {
     [play, playing] = useState(false),
     [busy, recording] = useState(false),
     [status, message] = useState("");
+  const [aspect, layout] = useState<Aspect>("16:9");
+  const [width, height] = sizes[aspect];
+  const [audio, sound] = useState<AudioBuffer | null>(null);
+  const [format, choose] = useState("MP4");
+  const [pending, wait] = useState(false);
+
+  const audioCtx = useRef<AudioContext | null>(null);
+  useEffect(
+    () => () => {
+      void audioCtx.current?.close();
+    },
+    [],
+  );
+  const options =
+    typeof MediaRecorder === "undefined" ||
+    typeof HTMLCanvasElement.prototype.captureStream !== "function"
+      ? []
+      : (audio
+          ? [
+              "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+              "video/mp4",
+              "video/webm;codecs=vp9,opus",
+              "video/webm",
+            ]
+          : formats
+        ).filter((type) => MediaRecorder.isTypeSupported(type));
+  const mime =
+    options.find((type) =>
+      type.toLowerCase().startsWith("video/" + format.toLowerCase()),
+    ) ?? options[0];
+  const extension = mime?.startsWith("video/mp4") ? "MP4" : "WebM";
+  function playAudio(offset: number, stream?: MediaStream) {
+    if (!audio) return;
+    const ctx = (audioCtx.current ??= new AudioContext());
+    void ctx.resume();
+    const node = ctx.createBufferSource();
+    node.buffer = audio;
+    if (stream) {
+      const target = ctx.createMediaStreamDestination();
+      node.connect(target);
+      stream.addTrack(target.stream.getAudioTracks()[0]);
+    } else node.connect(ctx.destination);
+    node.start(0, offset);
+    return node;
+  }
+  async function load(file: File, isAudio: boolean) {
+    wait(true);
+    try {
+      if (isAudio) {
+        sound(await soundtrack(file));
+        message("Tonspur geladen · erste 10 s, Mono");
+      } else {
+        if (file.size > 660000) throw Error();
+        const data = readProject(await file.text());
+        layout(data.aspect);
+        sound(data.audio);
+        set(data.list);
+        message("Projekt geladen");
+      }
+      seek(0);
+    } catch {
+      message(
+        isAudio
+          ? "Ungültige Audiodatei oder größer als 12 MB."
+          : "Ungültiges Studio-Projekt.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
   const i = indexAt(time, list),
     scene = list[i];
   const update = (fields: Partial<typeof scene>) =>
@@ -155,7 +235,7 @@ export default function Studio() {
   const recorder = useRef<MediaRecorder | null>(null);
   useEffect(() => {
     render(canvas.current!, list, time);
-  }, [time, list]);
+  }, [time, list, aspect]);
   useEffect(
     () => () => {
       const r = recorder.current;
@@ -165,6 +245,7 @@ export default function Studio() {
   );
   useEffect(() => {
     if (!play) return;
+    const soundNode = busy ? undefined : playAudio(time >= 10 ? 0 : time);
     const origin = performance.now() - (time >= 10 ? 0 : time * 1000);
     let frame = 0;
     function tick() {
@@ -174,12 +255,16 @@ export default function Studio() {
       else playing(false);
     }
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      soundNode?.stop();
+    };
   }, [play]);
   function movie() {
     if (!mime || !canvas.current) return;
     const stream = canvas.current.captureStream(30);
     try {
+      playAudio(0, stream);
       const r = new MediaRecorder(stream, {
         mimeType: mime,
         videoBitsPerSecond: 5000000,
@@ -225,20 +310,77 @@ export default function Studio() {
     <div>
       <div className="section">
         <h2>Motion Studio</h2>
-        <small>Lokal · 1280 × 720 · 10 s</small>
+        <small>
+          Lokal · {width} × {height} · 10 s
+        </small>
       </div>
+      <fieldset
+        disabled={busy || play || pending}
+        style={{ padding: 0, border: 0, minWidth: 0, margin: "0 0 16px" }}
+        className="row"
+      >
+        <button onClick={() => download(project(list, aspect, audio), "JSON")}>
+          Projekt speichern
+        </button>
+        {[false, true].map((a) => (
+          <label key={String(a)} className="attach">
+            {a ? "Tonspur laden" : "Projekt laden"}
+            <input
+              hidden
+              type="file"
+              accept={a ? "audio/*" : ".json"}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void load(file, a);
+              }}
+            />
+          </label>
+        ))}
+        {audio && <button onClick={() => sound(null)}>Ton entfernen</button>}
+        <select
+          aria-label="Seitenverhältnis"
+          value={aspect}
+          onChange={(e) => layout(e.target.value as Aspect)}
+        >
+          {Object.keys(sizes).map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+        {mime && (
+          <select
+            aria-label="Videoformat"
+            value={extension}
+            onChange={(e) => choose(e.target.value)}
+          >
+            {["MP4", "WebM"]
+              .filter((f) =>
+                options.some((x) => x.startsWith("video/" + f.toLowerCase())),
+              )
+              .map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+          </select>
+        )}
+      </fieldset>
       <div className="row" style={{ alignItems: "start", gap: 18 }}>
         <div style={{ flex: "3 1 480px", minWidth: 0 }}>
           <canvas
-            width={1280}
-            height={720}
+            width={width}
+            height={height}
             ref={canvas}
             aria-label="Animationsvorschau"
-            style={{ width: "100%", borderRadius: 14, display: "block" }}
+            style={{
+              width: "100%",
+              maxHeight: 520,
+              objectFit: "contain",
+              borderRadius: 14,
+              display: "block",
+            }}
           />
           <div className="row" style={{ margin: "12px 0" }}>
             <button
-              disabled={busy}
+              disabled={busy || pending}
               aria-label={play ? "Pause" : "Abspielen"}
               onClick={() => playing(!play)}
             >
@@ -257,7 +399,7 @@ export default function Studio() {
                 flex: 1,
                 minWidth: 50,
               }}
-              disabled={busy}
+              disabled={busy || pending}
               onChange={(e) => {
                 playing(false);
                 seek(+e.target.value);
@@ -270,7 +412,7 @@ export default function Studio() {
           <div style={{ display: "flex", gap: 5 }}>
             {list.map((s, k) => (
               <button
-                disabled={busy}
+                disabled={busy || pending}
                 key={k}
                 aria-pressed={i === k}
                 style={{
@@ -300,7 +442,7 @@ export default function Studio() {
         <div className="panel" style={{ flex: "1 1 225px", minWidth: 0 }}>
           <strong>Szene 0{i + 1}</strong>
           <fieldset
-            disabled={play || busy}
+            disabled={play || busy || pending}
             style={{
               display: "grid",
               gap: 12,
@@ -366,13 +508,15 @@ export default function Studio() {
             </button>
           </fieldset>
           <small>
-            Vorlage · Änderungen gelten bis zum Verlassen der Ansicht.
+            {audio
+              ? "Die Tonspur wird im Video und im Projekt gespeichert."
+              : "Projekt als JSON sichern, bevor du diese Ansicht verlässt."}
           </small>
         </div>
       </div>
       <div className="row" style={{ marginTop: 18 }}>
         <button
-          disabled={play}
+          disabled={play || pending || busy}
           onClick={() =>
             download(
               new Blob([render(canvas.current!, list, time, true)], {
@@ -385,7 +529,7 @@ export default function Studio() {
           SVG
         </button>
         <button
-          disabled={play}
+          disabled={play || pending || busy}
           onClick={() =>
             canvas.current!.toBlob((blob) => blob && download(blob, "PNG"))
           }
@@ -393,7 +537,11 @@ export default function Studio() {
           PNG
         </button>
         {mime ? (
-          <button className="primary" disabled={play || busy} onClick={movie}>
+          <button
+            className="primary"
+            disabled={play || busy || pending}
+            onClick={movie}
+          >
             <Download />
             Video · {extension}
           </button>

@@ -1,3 +1,5 @@
+import { localImage } from "./localImage.ts";
+import { trials } from "./trials.ts";
 import { flow } from "./flow.ts";
 import { atlas } from "./atlas.ts";
 import { cabinet } from "./cabinet.ts";
@@ -22,7 +24,7 @@ import { archive, route } from "./core.ts";
 import { company } from "./company.ts";
 import { scheduler } from "./missions.ts";
 import { gpt } from "./gpt.ts";
-import { codex } from "./codex.ts";
+import { clearCodexThread, codex } from "./codex.ts";
 const demo = process.argv.includes("--demo"),
   port = demo ? 4318 : 4317;
 const host = "127.0.0.1:" + port,
@@ -34,6 +36,7 @@ const store = archive(db),
 const policiesStore = policies(db, store);
 const researchDesk = atlas(db),
   filing = cabinet(db);
+const trial = trials(db);
 const tasks = follow(db);
 const schedules = flow(db);
 setInterval(() => {
@@ -150,6 +153,7 @@ createServer(async (req, res) => {
         ))
     )
       throw Error("Eingabe prüfen. Keine Zugangsdaten einfügen.");
+    if (a === "localImage" && !demo) return reply(await localImage(p));
     if (a === "journal") return reply(journal(db, p.query, p.project));
     if (a === "follow") {
       tasks.change(p);
@@ -219,8 +223,10 @@ createServer(async (req, res) => {
     if (a === "state")
       return reply({
         ...store.state(),
+        trials: trial.list(),
         atlas: researchDesk.list(),
         flows: schedules.list(),
+        inbox: schedules.inbox(),
         cabinet: filing.state(),
         followups: tasks.list(),
         handoffs: transfers.list(),
@@ -313,6 +319,7 @@ createServer(async (req, res) => {
       }
       return reply({});
     }
+    if (a === "delete" && !demo && store.chat(p.id)) clearCodexThread(p.id);
     if (runs.active.size && ["logout", "login", "reset"].includes(a))
       throw Error("Anfrage läuft");
     if (
@@ -382,24 +389,42 @@ createServer(async (req, res) => {
         )
       )
         throw Error("Modell fehlt");
+      if (
+        p.expected !== undefined &&
+        (typeof p.expected !== "string" || p.expected.length > 500)
+      )
+        throw Error("Sollwert ungültig");
+      const pair: string[] = [];
       const batch = randomUUID().slice(0, 8);
       for (const [index, model] of [p.first, p.second].entries()) {
         const id = store.change("new", {
           title: "Versuch " + batch + " · " + (index ? "B" : "A"),
           agent: "",
         });
+        pair.push(id!);
         runs
           .start({ id, text: p.text, model, runtime: "GPT" }, () => {})
           .catch(() => store.log("Versuch unterbrochen", batch));
       }
+      if (p.expected?.trim())
+        trial.add(batch, pair[0], pair[1], p.expected.trim());
       return reply({ batch });
     }
     if (a === "propose") {
       if (store.get("limit")) throw Error("Nutzung pausiert");
-      const id = store.change("new", {
-        title: "Codex · Änderungsvorschlag",
-        agent: "",
-      });
+      if (
+        p.chatId &&
+        (!p.persistent ||
+          store.chat(p.chatId)?.title !== "Codex · Änderungsvorschlag" ||
+          store.chat(p.chatId)?.agent)
+      )
+        throw Error("Ungültiger Vorschlagschat");
+      const id =
+        p.chatId ||
+        store.change("new", {
+          title: "Codex · Änderungsvorschlag",
+          agent: "",
+        });
       let text = "";
       await runs.start(
         {
@@ -408,12 +433,13 @@ createServer(async (req, res) => {
           model: p.model,
           effort: p.effort,
           runtime: "Codex",
+          persistent: p.persistent === true,
         },
         (part) => {
           text += part;
         },
       );
-      return reply({ text });
+      return reply({ text, chatId: id });
     }
     if (a === "resume") {
       const work = runs.start({ resume: p.resume }, () => {});
