@@ -1,4 +1,4 @@
-import { pairedResult } from "./trials.ts";
+import { pairedResult, proposal } from "./trials.ts";
 import { useState } from "react";
 export default function Lab({ data, act, models }: any) {
   const [agent, select] = useState("CEO");
@@ -151,6 +151,7 @@ export default function Lab({ data, act, models }: any) {
           <p key={g.key}>
             {g.key} · n={g.n} · nur A richtig {g.a} · nur B richtig {g.b} ·
             beide richtig {g.both} · p={g.p?.toPrecision(3) ?? "–"}
+            <br />{proposal(g)}
           </p>
         ))}
         {data.trials.map((t: any) => (

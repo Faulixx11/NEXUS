@@ -79,3 +79,24 @@ export function pairedResult(rows: any[]) {
     return { key, ...g, p: n > 1000 ? null : Math.min(1, 2 * sum) };
   });
 }
+
+export function proposal(g: ReturnType<typeof pairedResult>[number]) {
+  const delta = (100 * (g.b - g.a)) / g.n;
+  const effect =
+    "Trefferquote B gegenüber A: " +
+    delta.toLocaleString("de-DE", {
+      maximumFractionDigits: 1,
+      signDisplay: "always",
+    }) +
+    " Prozentpunkte. ";
+  if (g.n < 20 || g.p === null || g.p >= 0.05 || g.a === g.b)
+    return (
+      effect + "Regel beibehalten. Weitere unabhängige Testaufgaben sammeln."
+    );
+  return (
+    effect +
+    "Vorschlag: Variante " +
+    (delta > 0 ? "B" : "A") +
+    " mit neuen Aufgaben erneut gegen die Alternative prüfen. Laufzeit und Verbrauch vor einer manuellen Freigabe vergleichen. Keine automatische Änderung."
+  );
+}
