@@ -19,8 +19,8 @@ try {
     data: { a: "state" },
   });
   assert.equal(rejected.status(), 400);
-  const nav = p.locator("nav button");
-  for (let i = 0; i < 15; i++) {
+  await p.getByText("Weitere Bereiche",{exact:true}).click(); const nav = p.locator("nav button").filter({hasNotText:"Weniger anzeigen"});
+  for (let i = 0; i < 17; i++) {
     await nav.nth(i).click();
     await p.waitForTimeout(100);
     console.log(
@@ -71,7 +71,7 @@ try {
   await p.locator(".message").getByText("UI Test",{exact:true}).waitFor();
   await p.getByLabel("Menü").click();
   await nav.nth(2).click();
-  await p.locator("main").getByText("UI Test",{exact:true}).first().click();
+  await p.locator("main").getByText("UI Test",{exact:true}).filter({visible:true}).first().click();
   await p.locator(".message").getByText("UI Test", { exact: true }).waitFor();
 } finally {
   await b.close();

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "sources": "docs/research.md",
   "accountVerified": false,
   "columns": [
@@ -263,6 +263,18 @@
       "Windows nicht live getestet"
     ]
   ],
-  "release": "0.5.0",
-  "audit": "docs/audit-04.md"
+  "release": "0.6.0",
+  "audit": "docs/audit-04.md",
+  "acceptance06": {
+    "A/C": "tests/reload.mjs simuliert",
+    "B": "tests/cabinet.test.ts SQLite-Regeln",
+    "D/E": "ATLAS Teilsuche, Wikipedia und Crossref live, keine Volltexte",
+    "F/G": "tests/studio.mjs Chromium + ffprobe, FFmpeg nur Test",
+    "H": "tests/web.mjs DOCX",
+    "I": "tests/workspace.test.ts statisch, kein Projektbuild",
+    "J": "tests/flow.test.ts lokaler Zeitplan",
+    "K": "tests/policies.test.ts Rollback, keine Effizienzgarantie",
+    "L": "Teilprüfungen",
+    "M": "offen"
+  }
 }

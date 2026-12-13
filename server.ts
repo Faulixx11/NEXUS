@@ -1,3 +1,6 @@
+import { flow } from "./flow.ts";
+import { atlas } from "./atlas.ts";
+import { cabinet } from "./cabinet.ts";
 import { handoffs } from "./handoff.ts";
 import { policies } from "./policies.ts";
 import { calculate } from "./efficiency.ts";
@@ -29,7 +32,17 @@ const store = archive(db),
   org = company(db),
   jobs = scheduler(db);
 const policiesStore = policies(db, store);
+const researchDesk = atlas(db),
+  filing = cabinet(db);
 const tasks = follow(db);
+const schedules = flow(db);
+setInterval(() => {
+  try {
+    schedules.tick(Date.now());
+  } catch {
+    console.error("Zeitplan konnte nicht verarbeitet werden");
+  }
+}, 10000).unref();
 const transfers = handoffs(db, store, org);
 journal(db, "", "");
 if (demo)
@@ -41,7 +54,7 @@ const runs = engine(db, store, org, gpt, codex);
 createServer(async (req, res) => {
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
   );
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -143,6 +156,25 @@ createServer(async (req, res) => {
       store.log("Aufgabenstatus", p.status);
       return reply({});
     }
+    if (a === "flow") {
+      schedules.act(p);
+      store.log("Zeitplan", p.action);
+      return reply({});
+    }
+    if (a === "cabinet") {
+      filing.act(p);
+      store.log("Ordner aktualisiert");
+      return reply({});
+    }
+    if (a === "atlas") {
+      if (demo && !p.remove) throw Error("Demo ohne Netz");
+      const report = await researchDesk.run(p);
+      store.log(
+        "ATLAS",
+        p.remove ? "Bericht entfernt" : "Quellensuche beendet",
+      );
+      return reply(report ?? {});
+    }
     if (a === "research" && !demo) return reply(await research(p.query));
     if (a === "policy") {
       if (runs.active.size) throw Error("Erst laufende Aufträge abschließen");
@@ -187,6 +219,9 @@ createServer(async (req, res) => {
     if (a === "state")
       return reply({
         ...store.state(),
+        atlas: researchDesk.list(),
+        flows: schedules.list(),
+        cabinet: filing.state(),
         followups: tasks.list(),
         handoffs: transfers.list(),
         versions: policiesStore.list(),

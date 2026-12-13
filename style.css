@@ -541,3 +541,7 @@ summary {
 .message pre{background:#090c10;padding:18px;border-radius:12px;overflow:auto;white-space:pre}
 .composer textarea{field-sizing:content;max-height:35vh;overflow:auto}
 @media(max-width:500px){.composer .row{gap:4px}.tuning summary{font-size:0}.tuning summary svg{width:18px}}
+nav{display:flex;flex-direction:column}
+nav button{flex-shrink:0}
+.inspector{position:fixed;right:0;top:0;width:min(385px,100%);height:100vh;background:#101419;z-index:20;padding:20px;overflow:auto;border-left:1px solid var(--line);box-shadow:-16px 0 42px #0004}
+@media(min-width:1350px){main:has(.inspector){width:calc(100% - 465px);margin-left:38px}}

@@ -1,0 +1,35 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { readFileSync, mkdirSync } from "node:fs";
+import { unzipSync, strFromU8 } from "fflate";
+mkdirSync(".local/screens", { recursive: true });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || "/usr/bin/chromium",
+});
+try {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  p.setDefaultTimeout(7500);
+  await p.goto(process.env.WEB_URL || "http://127.0.0.1:4333/app/");
+  await p.getByText("Motion Studio", { exact: true }).waitFor();
+  assert.ok(
+    (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390,
+  );
+  await p.getByRole("button", { name: "Dokumente & Daten" }).click();
+  await p.getByLabel("Dokumentinhalt").fill("1;2;3");
+  await p.getByText(/Mittelwert 2/).waitFor();
+  await p.getByLabel("Dokumentinhalt").fill("NEXUS & ATLAS");
+  const wait = p.waitForEvent("download");
+  await p.getByText("DOCX exportieren").click();
+  const path = ".local/screens/test.docx";
+  await (await wait).saveAs(path);
+  assert.match(
+    strFromU8(unzipSync(readFileSync(path))["word/document.xml"]),
+    /NEXUS &amp; ATLAS/,
+  );
+  await p.getByText("Teamplan", { exact: true }).click();
+  await p.getByLabel("Auftrag").fill("Software Design");
+  await p.getByText("Software Architect", { exact: true }).waitFor();
+  console.log("Web: Studio, 390px, Daten, DOCX und Teamplan OK");
+} finally {
+  await browser.close();
+}

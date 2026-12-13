@@ -152,6 +152,7 @@ try {
     await page.getByLabel("Auftrag zur Übergabe").inputValue(),
     /Testentwurf/,
   );
+  await page.getByText("Weitere Bereiche",{exact:true}).click();
   await page.locator("nav").getByText("Coding Workspace").click();
   await page.getByLabel("Projektpfad").fill(repo);
   await page.getByRole("button", { name: "Öffnen", exact: true }).click();

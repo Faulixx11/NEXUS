@@ -1,3 +1,9 @@
+import FlowPanel from "./FlowPanel.tsx";
+import Cabinet from "./Cabinet.tsx";
+import Studio from "./Studio.tsx";
+import Tools from "./Tools.tsx";
+import Live from "./Live.tsx";
+import Atlas from "./Atlas.tsx";
 import Handoff from "./Handoff.tsx";
 import { automaticTeam, folders, teamRuntime } from "./intelligence.ts";
 import { calculate, findPrevious } from "./efficiency.ts";
@@ -66,6 +72,8 @@ const names = [
   "Automations",
   "Integrations",
   "Company Settings",
+  "Research",
+  "Studio",
 ];
 const icons = [
   Layers,
@@ -83,6 +91,8 @@ const icons = [
   Zap,
   Plug,
   Settings,
+  Search,
+  Boxes,
 ];
 const modes = ["Eco", "Balanced", "Performance", "Maximum", "Manual"];
 const post = (a: string, p: any = {}) =>
@@ -161,14 +171,27 @@ function preference<T>(key: string, initial: T) {
     },
   ] as const;
 }
+function scoped(key: string) {
+  const [settings, setSettings] = useState<Record<string, string>>({});
+  return [
+    settings[key] ?? read(key, ""),
+    (v: string) => {
+      save(key, v);
+      setSettings((old) => ({ ...old, [key]: v }));
+    },
+  ] as const;
+}
 function App() {
+  const [expert, expand] = preference("expert", false);
+  const [inspect, inspectSet] = preference("inspect", false);
+
   const [account, choose] = useState("");
   const [folder, setFolder] = useState("");
   const [who, setWho] = useState("");
   const [query, setQuery] = useState("");
   const [streamId, streamTo] = useState("");
   const [d, set] = useState<any>(),
-    [page, P] = preference("page", 0),
+    [page, P] = preference("page", 1),
     [menu, M] = useState(innerWidth > 850),
     [q, Q] = useState(""),
     [palette, K] = useState(false),
@@ -181,8 +204,8 @@ function App() {
     [busy, B] = useState(false),
     [auth, A] = useState<any>({}),
     [models, F] = useState<any[]>([]),
-    [model, U] = preference("model", ""),
-    [effort, H] = preference("effort", ""),
+    [model, U] = scoped("model." + id),
+    [effort, H] = scoped("effort." + id),
     [runtime, R] = preference("runtime", "Auto"),
     [project, J] = preference("project", ""),
     [probe, V] = useState(""),
@@ -538,9 +561,10 @@ function App() {
         </small>
       )}
       {runtime === "ChatGPT-Team" && (
-        <small>Denkstufe direkt in ChatGPT wählen, falls verfügbar. 
-          Lokale Rollen-Chats ohne Modellaufruf. Kopiere die Aufträge in ChatGPT
-          und übernimm die Antworten manuell. Dort gelten die normalen
+        <small>
+          Denkstufe direkt in ChatGPT wählen, falls verfügbar. Lokale
+          Rollen-Chats ohne Modellaufruf. Kopiere die Aufträge in ChatGPT und
+          übernimm die Antworten manuell. Dort gelten die normalen
           ChatGPT-Limits.
         </small>
       )}
@@ -640,7 +664,11 @@ function App() {
             onChange={(e) => setQuery(e.target.value)}
           />
         )}
-        {runtime === "ChatGPT-Team" ? (page === 0 ? selectProject : null) : runtime === "Einfach" ? (
+        {runtime === "ChatGPT-Team" ? (
+          page === 0 ? (
+            selectProject
+          ) : null
+        ) : runtime === "Einfach" ? (
           <select
             aria-label="Denkstufe"
             value={effort}
@@ -817,25 +845,17 @@ function App() {
           </div>
         )}
         <nav>
+          <button style={{ order: 8 }} onClick={() => expand(!expert)}>
+            {expert ? "Weniger anzeigen" : "Weitere Bereiche"}
+          </button>
           {names.map((n, i) => {
             const Icon = icons[i];
+            const rank = [1, 5, 15, 16, 4, 9, 12].indexOf(i);
+            if (!expert && rank < 0 && page !== i && i !== 2) return null;
             return (
               <React.Fragment key={n}>
-                {[0, 3, 7, 12].includes(i) && (
-                  <h6>
-                    {
-                      (
-                        {
-                          0: "Workspace",
-                          3: "Unternehmen",
-                          7: "Intelligence",
-                          12: "System",
-                        } as any
-                      )[i]
-                    }
-                  </h6>
-                )}
                 <button
+                  style={{ order: rank < 0 ? 9 : rank }}
                   className={page === i ? "active" : ""}
                   onClick={() => {
                     if (i === 1 && c?.agent !== "CEO") I("");
@@ -993,6 +1013,17 @@ function App() {
             <>
               {c ? (
                 <>
+                  <button onClick={() => inspectSet(!inspect)}>
+                    Auftrag & Agenten
+                  </button>
+                  {inspect && (
+                    <div className="inspector">
+                      <button onClick={() => inspectSet(false)}>
+                        Schließen
+                      </button>
+                      <Live data={d} open={openThread} id={id} />
+                    </div>
+                  )}
                   <h2>{c.title}</h2>
                   <Handoff id={id} open={openThread} act={act} data={d} />
                   {followPanel(id)}
@@ -1158,8 +1189,16 @@ function App() {
               </p>
             </>
           )}
+          {page === 15 && <Atlas act={act} data={d} />}
+          {page === 16 && (
+            <>
+              <Studio />
+              <Tools initial={c?.messages.at(-1)?.content || ""} />
+            </>
+          )}
           {page === 2 && (
             <>
+              <Cabinet data={d} act={act} open={openThread} />
               <div className="row">
                 <button
                   className={!folder ? "primary" : ""}
@@ -1307,6 +1346,7 @@ function App() {
           )}
           {page === 4 && (
             <>
+              <Live data={d} open={openThread} />
               {followPanel()}
               <button onClick={() => chat("CEO")}>
                 <Plus /> Neuer Chat
@@ -1491,6 +1531,7 @@ function App() {
             ) : (
               <Workspace act={api} model={model} effort={effort} />
             ))}
+          {page === 12 && <FlowPanel data={d} act={act} />}
           {page === 12 && (
             <section className="panel">
               <h2>Teambericht automatisch prüfen</h2>

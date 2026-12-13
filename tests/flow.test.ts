@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { archive } from "../core.ts";
+import { flow } from "../flow.ts";
+test("Flow pausiert, übersteht Neustart und bündelt verpasste Termine", () => {
+  const db = new DatabaseSync(":memory:");
+  archive(db);
+  const f = flow(db);
+  const p = { action: "add", title: "T", period: 86400000, due: 100 };
+  assert.throws(() => f.act({ ...p, period: 1 }));
+  f.act(p);
+  f.act({ action: "stop" });
+  f.tick(101);
+  assert.equal(f.list()[0].last, null);
+  const g = flow(db);
+  g.act({ action: "resume", id: g.list()[0].id });
+  g.tick(999999999);
+  g.tick(999999999);
+  assert.equal(db.prepare("select count(*) n from flow_results").get()?.n, 1);
+  assert.ok(Number(g.list()[0].due) > 999999999);
+  db.close();
+});

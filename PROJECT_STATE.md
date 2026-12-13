@@ -1,3 +1,21 @@
+# NEXUS 0.6.0 · 13. Dezember 2026
+
+[Direkt im Browser arbeiten](https://faulixx11.github.io/NEXUS/docs/app/) · [Lokale App einrichten](https://faulixx11.github.io/NEXUS/docs/index.html)
+
+**Browser** – Studio mit drei Szenen, bearbeitbaren Titeln, Farben und Zeitpunkten, SVG, PNG und Video über MediaRecorder (MP4 oder WebM je Browser). Dokumente als DOCX, Markdown oder JSON. Statistik für eine Zahlenspalte. Regelbasierter Teamplan. Keine Anmeldung oder Installation. Vor dem Verlassen exportieren, Browserprojekte sind flüchtig.
+
+**Windows** – Für dauerhafte Updates START-GITHUB.cmd aufbewahren. Vor Versionswechsel sichern und alten Server beenden. Im Git-Starter den Abruf und die geprüfte Aktualisierung bestätigen. Desktop-Installationen ohne Git benötigen das aktualisierte Paket. GitHub Pages hostet keinen lokalen Server. GPT, Codex, Anmeldung und private Daten bleiben in der lokalen App bzw. gehen bei freigegebenen Anfragen an den jeweiligen Dienst.
+
+- Conversations → Ablage. Ordner mit Eltern und Projekt- oder Rollenregel erstellen, mehrere Chats manuell zuweisen und markieren. Automatische Zuordnung erfolgt aus gespeicherten Regeln. Manuelle Zuordnungen gehen vor.
+- Chat → Auftrag & Agenten. Mission Control → Verbrauch vergleichen. Zwei abgeschlossene Läufe mit gleichem Projekt und Text auswählen. Abweichungen der gemeldeten Tokens zeigen Mehr- oder Minderverbrauch. Qualität, Verlauf und Quoten sind separat zu beurteilen.
+- Research. Eine bis drei Suchfragen eingeben. Wikipedia und Crossref erhalten die Suchbegriffe. Suchauszüge sind keine Volltextprüfung. Berichte bleiben lokal abrufbar.
+- Studio. Die letzte Chatnachricht kann als Dokumententwurf dienen. Dateien bleiben im Downloadordner. Der Browser muss während der Aufnahme im Vordergrund bleiben.
+- Automations → Flow. Lokalen Qualitätsbericht einmalig, täglich oder wöchentlich aktivieren. Verpasste Zeitpunkte werden einmalig zusammengefasst. Keine Modellaufrufe.
+- Weitere Bereiche öffnet die Expertenwerkzeuge. Modell und Denkstufe sind pro Gespräch im lokalen Browser gespeichert.
+
+## Abgrenzung
+
+Die neue Version ergänzt die bestehende Anwendung. Offene Abnahmen und Grenzen stehen in NEXT_ACTION.md.
 0.5.0 · 47 Tests, Chromium ui/reload/source-ui lokal bestanden. Testanbieter für Team und Authentifizierung. Windows und Kontoverbrauch nicht verifiziert. Siehe README.
 
 # 0.4.0 · [Systemaudit und Abnahme](docs/audit-04.md)
