@@ -10,6 +10,13 @@ try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
   p.setDefaultTimeout(7500);
   await p.goto(process.env.WEB_URL || "http://127.0.0.1:4333/app/");
+  await p.getByLabel("Neuer Auftrag").fill("Software Design")
+  await p.getByText("Auftrag planen →").click()
+  await p.getByLabel(/^Ergebnis /).first().fill("Testentwurf")
+  await p.reload()
+  await p.getByText("Bericht als Dokument öffnen").click()
+  assert.match(await p.getByLabel("Dokumentinhalt").inputValue(),/Testentwurf/)
+  await p.getByRole("button",{name:"Studio",exact:true}).click()
   await p.getByText("Motion Studio", { exact: true }).waitFor();
   assert.ok(
     (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390,
@@ -39,8 +46,8 @@ try {
   await p.getByText("Prüfen & laden").click()
   assert.deepEqual(readFileSync(await (await archive).path()),readFileSync(path))
   await p.getByText("Teamplan", { exact: true }).click();
-  await p.getByLabel("Auftrag").fill("Software Design");
-  await p.getByText("Software Architect", { exact: true }).waitFor();
+  await p.getByLabel("Auftrag",{exact:true}).fill("Software Design");
+  await p.getByRole("heading",{name:"Software Architect",exact:true}).waitFor();
   console.log("Web: Studio, 390px, Daten, DOCX und Teamplan OK");
 } finally {
   await browser.close();

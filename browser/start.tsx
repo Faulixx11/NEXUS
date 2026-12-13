@@ -1,3 +1,4 @@
+import Desk from "./Desk.tsx";
 import Library from "../Library.tsx";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -6,7 +7,8 @@ import Tools from "../Tools.tsx";
 import { graph } from "../intelligence.ts";
 import "../style.css";
 function Web() {
-  const [page, P] = useState(0),
+  const [page, P] = useState(3),
+    [doc, setDoc] = useState({ text: "", version: 0 }),
     [text, T] = useState("");
   return (
     <main>
@@ -17,28 +19,46 @@ function Web() {
         <small>Browser · 0.7</small>
         <a href="../index.html">Windows & Anmeldung ↗</a>
       </div>
-      <h1>Arbeitsbereich</h1>
-      <Library />
+
       <div className="row">
-        {["Studio", "Dokumente & Daten", "Teamplan"].map((n, i) => (
-          <button
-            key={i}
-            className={page === i ? "primary" : ""}
-            onClick={() => P(i)}
-          >
-            {n}
-          </button>
-        ))}
+        {["Aufträge", "Studio", "Dokumente & Daten", "Teamplan"].map(
+          (n, index) => {
+            const i = (index + 3) % 4;
+            return (
+              <button
+                key={i}
+                className={page === i ? "primary" : ""}
+                onClick={() => P(i)}
+              >
+                {n}
+              </button>
+            );
+          },
+        )}
       </div>
-      <p>
-        Verarbeitung in diesem Tab. Vor dem Schließen exportieren. Für GPT,
-        Codex und gespeicherte Projekte die lokale App starten.
-      </p>
+      <div hidden={page !== 3}>
+        <Desk
+          edit={(text) => {
+            if (
+              document
+                .querySelector<HTMLTextAreaElement>(
+                  '[aria-label="Dokumentinhalt"]',
+                )
+                ?.value.trim() &&
+              !confirm("Aktuellen Dokumententwurf ersetzen?")
+            )
+              return;
+            setDoc({ text, version: doc.version + 1 });
+            P(1);
+          }}
+        />
+      </div>
+      <Library />
       <div hidden={page !== 0}>
         <Studio />
       </div>
       <div hidden={page !== 1}>
-        <Tools />
+        <Tools key={doc.version} initial={doc.text} />
       </div>
       <div hidden={page !== 2} className="panel">
         <h2>Arbeit aufteilen</h2>
